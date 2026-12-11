@@ -1,6 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import ImageLightbox from '../components/ImageLightbox.jsx'
 import ProtectedImage from '../components/ProtectedImage.jsx'
 import FaqSection from '../components/FaqSection.jsx'
 import { CountUp } from '../components/StatsCounter.jsx'
@@ -167,42 +166,40 @@ const features = [
 // Accreditation badges shown in the "Why choose us" intro. Keep the wording as is.
 const whyBadges = ['CPD', 'ACTD']
 
-const uploads = 'https://medicalglobalacademy.com/wp-content/uploads'
-
 // All four share one card size (see AccreditationCard); kind picks how the image is fitted.
-// width/height are given only for the certificates: the lightbox uses them to scale a
-// certificate up to fill the screen, while the logos open at their natural size. To serve a
-// sharper certificate in the lightbox, drop it into public/certificates/ and add one line,
-// e.g. fullSrc: '/certificates/cpd-certificate.png'.
+// Images are served locally from public/certificates/; each card links to its official
+// verification page (href) in a new tab.
 const accreditations = [
   {
-    src: `${uploads}/2026/09/WhatsApp-Image-2026-09-25-at-4.27.09-PM.jpeg`,
+    src: '/certificates/cpd-badge.png',
     kind: 'logo',
     title: 'CPD Accredited Badge',
     href: 'https://directory.cpdstandards.com/providers/medical-global-academy/',
     alt: 'Accredited CPD & Training Excellence badge, PDCD1106 Dual Training & CPD Accreditation',
   },
   {
-    src: `${uploads}/2026/09/WhatsApp-Image-2026-09-24-at-12.17.06-PM.jpeg`,
+    src: '/certificates/actd-badge.png',
     kind: 'logo',
     title: 'ACTD Member Seal',
     href: 'https://www.actd.us/medicalglobalacademy/',
     alt: 'ACTD — American Council of Training and Development eagle seal',
   },
   {
-    src: `${uploads}/2026/10/WhatsApp-Image-2026-10-17-at-10.15.41-AM.jpeg`,
+    src: '/certificates/cpd-certificate.webp',
     kind: 'certificate',
     width: 1024,
     height: 726,
     title: 'CPD Accreditation Certificate',
+    href: 'https://directory.cpdstandards.com/providers/medical-global-academy/',
     alt: 'Official Certificate of CPD Accreditation certifying that Medical Global Academy has achieved Dual CPD & Provider of Training Excellence status with The CPD Standards Office, provider number PDCD1106, valid 2026–2028',
   },
   {
-    src: `${uploads}/2026/10/WhatsApp-Image-2026-10-17-at-5.58.43-PM.jpeg`,
+    src: '/certificates/actd-certificate.webp',
     kind: 'certificate',
     width: 1600,
     height: 1236,
     title: 'ACTD Certificate of Accreditation',
+    href: 'https://www.actd.us/medicalglobalacademy/',
     alt: 'American Council of Training and Development Certificate of Accreditation certifying Medical Global Academy as an accredited professional training institution, accreditation number GNA452N, valid until September 12, 2027',
   },
 ]
@@ -293,11 +290,19 @@ function useReveal(threshold = 0.15) {
   return [ref, shown]
 }
 
-function AccreditationCard({ item, onOpen, onError }) {
+function AccreditationCard({ item, failed, onError }) {
   const isLogo = item.kind === 'logo'
-  const isLink = Boolean(item.href)
 
-  const imageEl = (
+  // If the image can't load, show a simple seal with the item's name instead of hiding the card,
+  // so the section always renders and the card still links to the official record.
+  const imageEl = failed ? (
+    <span className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-linear-to-br from-white to-slate-50 p-3 text-center">
+      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-linear-to-br from-brand to-glow text-ink sm:h-12 sm:w-12">
+        <Icon path={shieldCheckPath} className="h-5 w-5 sm:h-6 sm:w-6" strokeWidth={2} />
+      </span>
+      <span className="font-display text-xs font-semibold leading-snug text-ink sm:text-sm">{item.title}</span>
+    </span>
+  ) : (
     <span className={isLogo ? 'absolute inset-0 flex items-center justify-center' : 'absolute inset-2'}>
       <ProtectedImage
         src={item.src}
@@ -310,66 +315,29 @@ function AccreditationCard({ item, onOpen, onError }) {
     </span>
   )
 
-  const cardClass = `group relative block aspect-[3/2] w-full overflow-hidden rounded-xl border border-slate-200 border-t-2 border-t-brand bg-white shadow-card transition-all duration-300 hover:-translate-y-1 hover:shadow-glow ${focusRing}`
-
-  const cue = (
-    <span
-      aria-hidden="true"
-      className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-md bg-ink/85 text-brand opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100 sm:right-2 sm:top-2 sm:h-8 sm:w-8 [@media(hover:none)]:opacity-100"
-    >
-      {isLink ? (
-        <svg viewBox="0 0 24 24" className="h-3 w-3 sm:h-4 sm:w-4" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M13.5 6H6.75A2.25 2.25 0 004.5 8.25v10.5a2.25 2.25 0 002.25 2.25h10.5a2.25 2.25 0 002.25-2.25V13.5M15 4.5h4.5V9M19.5 4.5L10.5 13.5" />
-        </svg>
-      ) : (
-        <svg viewBox="0 0 24 24" className="h-3 w-3 sm:h-4 sm:w-4" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round">
-          <path d="M11 18a7 7 0 100-14 7 7 0 000 14z M20 20l-4-4 M11 8v6 M8 11h6" />
-        </svg>
-      )}
-    </span>
-  )
-
-  if (isLink) {
-    return (
-      <a
-        href={item.href}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={`Open ${item.title} verification page (opens in a new tab)`}
-        className={cardClass}
-      >
-        {imageEl}
-        {cue}
-      </a>
-    )
-  }
-
   return (
-    <button
-      type="button"
-      onClick={() => onOpen(item)}
-      aria-label={`View ${item.title} in full size`}
-      className={cardClass}
+    <a
+      href={item.href}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`Open ${item.title} verification page (opens in a new tab)`}
+      className={`group relative block aspect-[3/2] w-full overflow-hidden rounded-xl border border-slate-200 border-t-2 border-t-brand bg-white shadow-card transition-all duration-300 hover:-translate-y-1 hover:shadow-glow ${focusRing}`}
     >
       {imageEl}
-      {cue}
-    </button>
+    </a>
   )
 }
 
 // Accreditation: content on the LEFT, all certificates and badges on the RIGHT (2x2 grid).
 // On mobile the content comes first and the certificates stack below it.
 function AccreditationSection() {
-  const [openItem, setOpenItem] = useState(null)
   const [failed, setFailed] = useState(() => new Set())
-  const closeLightbox = useCallback(() => setOpenItem(null), [])
   const [leftRef, leftShown] = useReveal(0.15)
   const [rightRef, rightShown] = useReveal(0.1)
 
   const markFailed = (src) => setFailed((prev) => new Set(prev).add(src))
-  const items = accreditations.filter((a) => !failed.has(a.src))
-
-  if (items.length === 0) return null
+  // Every item always renders; a failed image is swapped for a fallback seal in the card.
+  const items = accreditations
 
   return (
     <section id="accreditation" className="bg-page pt-12 pb-20 md:pt-16">
@@ -388,8 +356,8 @@ function AccreditationSection() {
               certification
             </h2>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-600">
-              Our programmes are backed by CPD accreditation and ACTD alignment. Open any badge or
-              certificate to view the official document in full size.
+              Our programmes are backed by CPD accreditation and ACTD alignment. Open a certificate to
+              view it in full size, or tap Verify to see the official accreditation record.
             </p>
 
             <ul className="mt-8 space-y-4">
@@ -424,14 +392,12 @@ function AccreditationSection() {
                   rightShown ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'
                 }`}
               >
-                <AccreditationCard item={item} onOpen={setOpenItem} onError={markFailed} />
+                <AccreditationCard item={item} failed={failed.has(item.src)} onError={markFailed} />
               </div>
             ))}
           </div>
         </div>
       </div>
-
-      <ImageLightbox item={openItem} onClose={closeLightbox} />
     </section>
   )
 }

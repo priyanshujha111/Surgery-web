@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import EnquiryModal from './EnquiryModal'
 
-const LOGO_URL = 'https://medicalglobalacademy.com/wp-content/uploads/2026/08/logo_new.png'
+const LOGO_AVIF = '/logo.avif'
+const LOGO_URL = '/logo.webp'
+const LOGO_ALT = 'Medical Global Academy logo'
 
 const links = [
   { to: '/', label: 'Home' },
@@ -132,15 +134,19 @@ function Navbar() {
             </span>
           ) : (
             <>
-              <img
-                src={LOGO_URL}
-                alt="Medical Global Academy"
-                loading="eager"
-                width="256"
-                height="256"
-                onError={() => setLogoFailed(true)}
-                className="h-11 w-auto object-contain md:h-[52px]"
-              />
+              <picture>
+                <source srcSet={LOGO_AVIF} type="image/avif" />
+                <img
+                  src={LOGO_URL}
+                  alt={LOGO_ALT}
+                  width="128"
+                  height="128"
+                  fetchPriority="high"
+                  decoding="async"
+                  onError={() => setLogoFailed(true)}
+                  className="h-11 w-auto object-contain md:h-[52px]"
+                />
+              </picture>
               <span className="hidden xl:block">
                 <span
                   className={`block whitespace-nowrap font-display text-lg leading-tight font-bold transition-colors duration-300 ${

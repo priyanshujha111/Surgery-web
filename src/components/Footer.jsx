@@ -5,7 +5,9 @@ import { COURSE_DISCLAIMER_BODY, COURSE_DISCLAIMER_LABEL } from '../constants/di
 import { EMAIL, PHONE_DISPLAY, PHONE_HREF, coursesOfType, legalLinks, mainPages, socials } from '../data/siteLinks.js'
 
 // Same logo the Navbar uses; falls back to the "MGA" box if it fails to load
-const LOGO_URL = 'https://medicalglobalacademy.com/wp-content/uploads/2026/08/logo_new.png'
+const LOGO_AVIF = '/logo.avif'
+const LOGO_URL = '/logo.webp'
+const LOGO_ALT = 'Medical Global Academy logo'
 
 // Read once at load (not during render) for the copyright line
 const YEAR = new Date().getFullYear()
@@ -112,20 +114,24 @@ function Footer() {
                 MGA
               </span>
             ) : (
-              <img
-                src={LOGO_URL}
-                alt=""
-                width="256"
-                height="256"
-                loading="lazy"
-                onError={() => setLogoFailed(true)}
-                className="h-10 w-auto object-contain"
-              />
+              <picture>
+                <source srcSet={LOGO_AVIF} type="image/avif" />
+                <img
+                  src={LOGO_URL}
+                  alt={LOGO_ALT}
+                  width="128"
+                  height="128"
+                  loading="lazy"
+                  decoding="async"
+                  onError={() => setLogoFailed(true)}
+                  className="h-10 w-auto object-contain"
+                />
+              </picture>
             )}
             <span className="font-display text-[19px] leading-tight font-bold">Medical Global Academy</span>
           </Link>
           <p className="mt-4 max-w-[280px] text-sm leading-relaxed text-slate-400">
-            Neurology certificate and fellowship programs that let practising doctors specialise
+            Surgery certificate and fellowship programs that let practising doctors specialise
             without stepping away from clinical work.
           </p>
 
