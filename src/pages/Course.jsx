@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useState } from 'react'
 import { SITE_TITLE } from '../constants/site.js'
-import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Info } from 'lucide-react'
 import { COURSE_DISCLAIMER_BODY, COURSE_DISCLAIMER_LABEL } from '../constants/disclaimer.js'
 import CourseCard, { CourseCardSkeleton, Icon, StatePanel } from '../components/CourseCard.jsx'
@@ -96,7 +96,7 @@ function CourseList() {
           </h1>
           <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-300 md:text-lg motion-safe:animate-fade-up [animation-delay:200ms]">
             Fellowships, PG Diplomas and Certificates in surgery from Medical Global Academy.
-            Choose a program to see its details and fees, or talk to a counsellor for guidance.
+            Choose a program to see its details and fees, or contact us for guidance.
           </p>
         </div>
       </section>
@@ -214,13 +214,13 @@ function CourseList() {
                 icon={icons.book}
                 title="No surgery courses right now"
                 actions={
-                  <a href={COUNSELLOR_TEL} className={buttonPrimary}>
-                    <Icon path={icons.phone} className="h-4 w-4" />
-                    Talk to Counsellor
-                  </a>
+                  <Link to="/contact" className={buttonPrimary}>
+                    <Icon path={icons.mail} className="h-4 w-4" />
+                    Contact Us
+                  </Link>
                 }
               >
-                Please check back soon, or talk to a counsellor about upcoming programs.
+                Please check back soon, or contact us about upcoming programs.
               </StatePanel>
             )}
 

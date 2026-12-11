@@ -3,6 +3,7 @@ import ValuesSection from '../components/ValuesSection.jsx'
 import StatsCounter from '../components/StatsCounter.jsx'
 import EligibilitySection from '../components/EligibilitySection.jsx'
 import { FOUNDED_YEAR } from '../constants/site.js'
+import { coursesOfType } from '../data/siteLinks.js'
 
 // Gradient text for highlighted words: brand-ink to accent on light backgrounds, brand to glow on dark
 const gradientLight = 'bg-linear-to-r from-brand-ink to-accent bg-clip-text text-transparent'
@@ -21,21 +22,25 @@ const specialties = [
 ]
 
 // Hero "What we offer" tiles. Each line restates the hero copy; no new claims.
+// `to` is that type's filter page on the Courses list (same helper as the Footer).
 const offerings = [
   {
     title: 'PG Diplomas',
+    to: coursesOfType('Pg Diploma'),
     line: 'Built for the professional development of healthcare practitioners.',
     icon: 'M12 3L2 8l10 5 10-5-10-5z M6 10.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-5.5',
     delay: '[animation-delay:350ms]',
   },
   {
     title: 'Fellowships',
+    to: coursesOfType('Fellowship'),
     line: 'Flexible learning with attending and non-attending classes.',
     icon: 'M12 15a4 4 0 100-8 4 4 0 000 8z M9 14.5L8 21l4-2 4 2-1-6.5',
     delay: '[animation-delay:425ms]',
   },
   {
     title: 'Certificates',
+    to: coursesOfType('Certificate'),
     line: 'Pursue your education at your convenience, without compromising on quality.',
     icon: 'M6 3h9l4 4v14H6z M14 3v5h5 M9 13h7 M9 17h5',
     delay: '[animation-delay:500ms]',
@@ -290,7 +295,7 @@ function OfferingsBlock() {
         {offerings.map((item) => (
           <li key={item.title} className={`motion-safe:animate-fade-up ${item.delay}`}>
             <Link
-              to="/courses"
+              to={item.to}
               className="group relative flex items-center gap-4 overflow-hidden rounded-xl border border-white/10 bg-white/[0.04] p-4 backdrop-blur transition-all duration-300 hover:-translate-y-0.5 hover:border-brand/50 hover:bg-white/[0.07] hover:shadow-glow focus:outline-none focus-visible:ring-2 focus-visible:ring-brand motion-reduce:transition-none motion-reduce:hover:translate-y-0"
             >
               {/* Brand edge appears on hover */}

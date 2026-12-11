@@ -233,16 +233,16 @@ function DoctorProfile() {
               Learn from our faculty
             </h2>
             <p className="mt-2 leading-relaxed text-slate-600">
-              Explore our programs or talk to a counsellor about the right course for you.
+              Explore our programs or contact us about the right course for you.
             </p>
             <div className="mt-5 flex flex-col gap-3">
               <Link to="/courses" className={buttonPrimary}>
                 View courses
               </Link>
-              <a href={COUNSELLOR_TEL} className={buttonOutline}>
-                <Icon path={icons.phone} className="h-4 w-4" />
-                Talk to Counsellor
-              </a>
+              <Link to="/contact" className={buttonOutline}>
+                <Icon path={icons.mail} className="h-4 w-4" />
+                Contact Us
+              </Link>
             </div>
           </aside>
         </div>

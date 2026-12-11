@@ -30,7 +30,7 @@ const surgeryGeneralFaqs = [
   {
     question: 'How do I enrol in a surgery program?',
     answer:
-      'Click the "Talk to Counsellor" button or call us on +91 9310027474. Our counsellors will check your eligibility, explain the program options and help you complete your enrolment.',
+      'Click the "Contact Us" button or call us on +91 9310027474. Our counsellors will check your eligibility, explain the program options and help you complete your enrolment.',
   },
   {
     question: 'Is the certification recognised?',

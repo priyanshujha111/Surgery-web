@@ -7,6 +7,7 @@ import { CountUp } from '../components/StatsCounter.jsx'
 import { surgeryFaqs } from '../data/surgeryFaqs.js'
 import DoctorCard, { DoctorCardSkeleton } from '../components/DoctorCard.jsx'
 import { FACULTY_CONFIRMED, useFaculty } from '../data/facultyApi.js'
+import { useHospitals } from '../data/hospitalApi.js'
 import { trendingSurgeryCourses } from '../data/surgeryCourses.js'
 import { loadSurgeryCourses } from '../data/surgeryCourseApi.js'
 import { CourseCardImage } from '../components/CourseCard.jsx'
@@ -28,41 +29,6 @@ const stats = [
 
 // Doctors come from the faculty API (data/facultyApi.js), shared with the Doctors page.
 // TODO: replace with confirmed surgery faculty (name, specialty, faculty ID) before publishing.
-
-// TODO: confirm these hospitals are partners for the surgery programmes before launch.
-const hospitals = [
-  'Medanta',
-  'Fortis',
-  'Manipal Hospitals',
-  'Jeeban Suraksha Hospital',
-  'Max Hospital',
-  'Adarsh Hospital',
-  'Arias Hospital (Maternity Hospital)',
-  'Criticare Hospital',
-  'Curasia Hospital',
-  'Dhanashree Hospital',
-  'Divine Heart Hospital',
-  'EMM Hospital & Research Centre',
-  'Fauziya Hospital',
-  'IK Hospital',
-  'Kurla Nursing Home',
-  'Lunge Multi Speciality Hospital',
-  'Mathan Hospital',
-  'Matoshree Hospital',
-  'Medinity Hospital',
-  'Meitra Hospital',
-  'Noida International Institute of Medical Sciences',
-  'Palm View Elite Health',
-  'Pushpagiri Institute of Medical Sciences & Research Centre',
-  'Radha Krishna Hospital',
-  'Shivam Hospital',
-  'Silver Streak Super Speciality Hospital',
-  'Sparsh Hospital',
-  'TSS Shripad Hegde Kadave Institute of Medical Science',
-  'Under the Layers Clinic',
-  'Vennela Hospital',
-  'Vijaya Diagnostics',
-]
 
 // TODO: confirm with the academic team what each surgery course really includes. Do not
 // mention live operating, hands-on or clinical training unless a course offers it.
@@ -998,6 +964,120 @@ function TrendingCourses() {
   )
 }
 
+// Pill card: logo badge on the left, name on the right
+const hospitalPillClass =
+  'flex shrink-0 items-center gap-3 rounded-full border border-slate-200 bg-white py-2 pl-2 pr-6 shadow-card transition-colors duration-300 hover:border-brand/50 motion-reduce:transition-none'
+
+// Seconds per hospital for one full loop of the carousel (lower = faster)
+const HOSPITAL_SCROLL_SECONDS = 5
+
+// "Apollo Hospital" -> "AH"; shown in place of a missing or broken logo
+const initials = (name) =>
+  name
+    .split(/\s+/)
+    .filter((word) => /^[A-Za-z]/.test(word))
+    .slice(0, 2)
+    .map((word) => word[0].toUpperCase())
+    .join('')
+
+function HospitalLogo({ src, name }) {
+  const [failed, setFailed] = useState(false)
+
+  return (
+    <span className="flex h-11 w-[4.5rem] shrink-0 items-center justify-center overflow-hidden rounded-full border border-slate-200 bg-white px-2">
+      {src && !failed ? (
+        // The pill shows the name, so the logo is decorative
+        <img
+          src={src}
+          alt=""
+          decoding="async"
+          referrerPolicy="no-referrer"
+          onError={() => setFailed(true)}
+          className="max-h-8 max-w-full object-contain"
+        />
+      ) : (
+        <span aria-hidden="true" className="font-display text-sm font-semibold text-brand-ink">
+          {initials(name)}
+        </span>
+      )}
+    </span>
+  )
+}
+
+// One copy of the list as a row of pills. The carousel renders it twice; the second copy is
+// hidden from screen readers (and from everyone when reduced motion is on).
+function HospitalRow({ hospitals, duplicate = false }) {
+  return (
+    <ul
+      aria-hidden={duplicate || undefined}
+      className={`flex shrink-0 gap-4 pr-4 motion-reduce:flex-wrap motion-reduce:justify-center motion-reduce:pr-0 ${
+        duplicate ? 'motion-reduce:hidden' : ''
+      }`}
+    >
+      {hospitals.map((hospital) => (
+        <li key={hospital.name} className={hospitalPillClass}>
+          <HospitalLogo key={hospital.logo} src={hospital.logo} name={hospital.name} />
+          <span className="whitespace-nowrap font-display text-sm font-semibold text-ink md:text-base">
+            {hospital.name}
+          </span>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+// Live list from the hospitals API (data/hospitalApi.js): logo + name only, in an
+// auto-scrolling carousel (pauses on hover). Skeleton pills while loading; the section hides
+// itself if the request fails or the list is empty.
+function HospitalNetwork() {
+  const { status, hospitals } = useHospitals()
+
+  if (status === 'error' || (status === 'ready' && hospitals.length === 0)) return null
+
+  return (
+    // bg-page + border-y keeps the white / tinted alternation between Doctors and Trending Courses
+    <section id="hospital-network" className="border-y border-slate-200 bg-page py-20">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6">
+        <div className="text-center mb-12">
+          <Eyebrow center>Hospital Network</Eyebrow>
+          {/* One weight up from the other section headings (font-bold) so this one stands out */}
+          <h2 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-ink md:text-5xl">
+            Our <span className={gradientLight}>Hospital Network</span>
+          </h2>
+          <AccentRule center />
+        </div>
+
+        <p role="status" aria-live="polite" className="sr-only">
+          {status === 'loading' && 'Loading hospitals…'}
+        </p>
+      </div>
+
+      {/* Full-width track; edges fade out. With reduced motion it becomes a static, wrapped list. */}
+      <div className="overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)] motion-reduce:[mask-image:none]">
+        {status === 'loading' ? (
+          <div aria-busy="true" className="flex w-max gap-4 px-4 motion-reduce:mx-auto motion-reduce:w-auto motion-reduce:max-w-6xl motion-reduce:flex-wrap motion-reduce:justify-center">
+            {Array.from({ length: 6 }, (_, i) => (
+              <div key={i} aria-hidden="true" className={`${hospitalPillClass} animate-pulse`}>
+                <span className="h-11 w-[4.5rem] rounded-full bg-slate-100" />
+                <span className="h-4 w-48 rounded bg-slate-200" />
+              </div>
+            ))}
+          </div>
+        ) : (
+          // Two copies side by side; moving by half (-50%) loops seamlessly
+          <div
+            className="flex w-max animate-marquee py-2 hover:[animation-play-state:paused] motion-reduce:mx-auto motion-reduce:w-auto motion-reduce:max-w-6xl motion-reduce:animate-none motion-reduce:px-4"
+            style={{ animationDuration: `${hospitals.length * HOSPITAL_SCROLL_SECONDS}s` }}
+          >
+            <HospitalRow hospitals={hospitals} />
+            <HospitalRow hospitals={hospitals} duplicate />
+          </div>
+        )}
+      </div>
+    </section>
+  )
+}
+
 // One "Why choose us" card. The outer wrapper handles the staggered fade-up reveal (with its
 // delay); the inner card handles hover, so the reveal delay never slows the hover effects.
 function FeatureCard({ feature, index, shown }) {
@@ -1213,12 +1293,12 @@ function SurgeryHome() {
               >
                 Our Courses
               </Link>
-              <a
-                href="tel:+919310027474"
+              <Link
+                to="/contact"
                 className="inline-flex w-full items-center justify-center rounded-lg border border-white/30 px-8 py-3.5 text-sm font-semibold tracking-wide text-white transition-all duration-300 hover:-translate-y-0.5 hover:border-brand hover:text-glow focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-ink sm:w-auto"
               >
-                Talk to Counsellor
-              </a>
+                Contact Us
+              </Link>
             </div>
 
             <ul className="mt-10 grid max-w-135 grid-cols-2 gap-x-4 gap-y-4 border-t border-white/10 pt-6 motion-safe:animate-fade-up [animation-delay:400ms]">
@@ -1344,30 +1424,8 @@ function SurgeryHome() {
         </div>
       </section>
 
-      {/* 5. Hospital partners */}
-      <section className="bg-page py-14 border-y border-slate-200">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6">
-          <p className="text-center text-xs uppercase tracking-[0.25em] text-slate-600 font-semibold mb-8">
-            Our Hospital Partners
-          </p>
-        </div>
-        <div className="overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
-          <div
-            className="flex w-max animate-marquee hover:[animation-play-state:paused] motion-reduce:animate-none"
-            style={{ animationDuration: `${hospitals.length * 10}s` }}
-          >
-            {[...hospitals, ...hospitals, ...hospitals, ...hospitals].map((name, i) => (
-              <span
-                key={`${name}-${i}`}
-                aria-hidden={i >= hospitals.length}
-                className="shrink-0 whitespace-nowrap px-8 font-display text-lg font-semibold text-slate-500 transition-colors hover:text-deep md:px-12 md:text-xl"
-              >
-                {name}
-              </span>
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* 5. Hospital network (live from the hospitals API) */}
+      <HospitalNetwork />
 
       {/* 6. Trending courses */}
       <TrendingCourses />

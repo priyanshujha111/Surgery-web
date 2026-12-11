@@ -344,18 +344,18 @@ function CourseDetail() {
       Enroll Now
     </a>
   )
-  const counsellorButton = (dark = false) => (
-    <a
-      href={COUNSELLOR_TEL}
+  const contactButton = (dark = false) => (
+    <Link
+      to="/contact"
       className={
         dark
           ? 'inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-white/30 px-6 text-sm font-semibold text-white transition-colors hover:border-brand hover:text-glow focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-ink'
           : buttonOutline
       }
     >
-      <Icon path={icons.phone} className="h-4 w-4" />
-      Talk to Counsellor
-    </a>
+      <Icon path={icons.mail} className="h-4 w-4" />
+      Contact Us
+    </Link>
   )
 
   return (
@@ -405,7 +405,7 @@ function CourseDetail() {
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               {enrollButton}
-              {counsellorButton(true)}
+              {contactButton(true)}
             </div>
           </div>
 
@@ -446,12 +446,12 @@ function CourseDetail() {
                 Enrol in this program
               </h2>
               <p className="mt-3 max-w-prose leading-relaxed text-slate-600">
-                Talk to our counsellors to check your eligibility, confirm the fees and next start
+                Contact us to check your eligibility, confirm the fees and next start
                 date, and complete your enrolment in the {course.title}.
               </p>
               {/* TODO: replace this with an enrolment form once the admission endpoint is known.
                   No endpoint exists in this project yet, so nothing is submitted from here. */}
-              <div className="mt-6 flex flex-col gap-3 sm:flex-row">{counsellorButton()}</div>
+              <div className="mt-6 flex flex-col gap-3 sm:flex-row">{contactButton()}</div>
             </section>
           </div>
 
@@ -477,7 +477,7 @@ function CourseDetail() {
                 )}
                 <div className="mt-6 flex flex-col gap-3">
                   {enrollButton}
-                  {counsellorButton()}
+                  {contactButton()}
                 </div>
               </div>
             </div>

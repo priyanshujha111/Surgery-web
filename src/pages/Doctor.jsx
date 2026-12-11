@@ -191,12 +191,12 @@ function Doctor() {
               View Courses
             </Link>
 
-            <a
-              href={COUNSELLOR_TEL}
+            <Link
+              to="/contact"
               className="inline-flex h-12 items-center justify-center rounded-lg border border-white/30 px-7 text-sm font-semibold text-white transition-colors hover:border-brand hover:text-glow focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-ink"
             >
-              Talk to Counsellor
-            </a>
+              Contact Us
+            </Link>
           </div>
         </div>
       </section>

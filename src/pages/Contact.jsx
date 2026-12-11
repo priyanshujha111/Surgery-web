@@ -1,47 +1,11 @@
-import { useEffect, useId, useMemo, useState } from 'react'
+import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { SITE_TITLE } from '../constants/site.js'
 import { EMAIL, PHONE_DISPLAY, PHONE_HREF, socials } from '../data/siteLinks.js'
-import { typeLabel, useSurgeryCourses } from '../data/surgeryCourseApi.js'
+import EnquiryForm from '../components/EnquiryForm'
 
 // Gradient text for highlighted words (same as the About page)
 const gradientDark = 'bg-linear-to-r from-brand to-glow bg-clip-text text-transparent'
-
-// Same input look as the Login / Sign Up modals
-const inputClass =
-  'w-full rounded-lg border bg-white px-4 py-3 text-sm text-ink placeholder:text-slate-400 outline-none focus:ring-2 transition'
-const inputOk = 'border-slate-300 focus:border-brand focus:ring-brand/25'
-const inputError = 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/20'
-const labelClass = 'mb-1.5 block text-sm font-medium text-ink'
-
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-// Optional leading +, then 10–15 digits once spaces, dashes, dots and brackets are removed.
-const PHONE_RE = /^\+?\d{10,15}$/
-const MIN_MESSAGE = 10
-
-const GENERAL = 'General enquiry'
-// Course types in the order the Courses page uses
-const TYPE_ORDER = ['Fellowship', 'Pg Diploma', 'Certificate']
-const rank = (type) => {
-  const i = TYPE_ORDER.indexOf(type)
-  return i === -1 ? TYPE_ORDER.length : i
-}
-
-const EMPTY = { name: '', email: '', phone: '', program: GENERAL, message: '' }
-
-function validate({ name, email, phone, message }) {
-  const errors = {}
-  if (name.trim().length < 2) errors.name = 'Please enter your full name.'
-  if (!email.trim()) errors.email = 'Please enter your email address.'
-  else if (!EMAIL_RE.test(email.trim())) errors.email = 'Please enter a valid email address.'
-  if (!phone.trim()) errors.phone = 'Please enter your phone number.'
-  else if (!PHONE_RE.test(phone.replace(/[\s\-.()]/g, '')))
-    errors.phone = 'Please enter a valid phone number (10–15 digits).'
-  if (!message.trim()) errors.message = 'Please enter your message.'
-  else if (message.trim().length < MIN_MESSAGE)
-    errors.message = `Please add a little more detail (at least ${MIN_MESSAGE} characters).`
-  return errors
-}
 
 function Icon({ path, className = 'h-5 w-5', strokeWidth = 1.8 }) {
   return (
@@ -136,156 +100,6 @@ function ContactDetails() {
   )
 }
 
-function ContactForm() {
-  const baseId = useId()
-  const { status: coursesStatus, courses } = useSurgeryCourses()
-  const [values, setValues] = useState(EMPTY)
-  const [errors, setErrors] = useState({})
-  const [status, setStatus] = useState('')
-
-  // Live surgery courses grouped by type, for the "Program of interest" dropdown
-  const groups = useMemo(() => {
-    const byType = {}
-    for (const c of courses) if (c.title) (byType[c.type || 'Other'] ||= []).push(c.title)
-    return Object.entries(byType)
-      .sort(([a], [b]) => rank(a) - rank(b))
-      .map(([type, titles]) => [type, [...new Set(titles)].sort((a, b) => a.localeCompare(b))])
-  }, [courses])
-
-  const update = (field) => (e) => {
-    setValues((v) => ({ ...v, [field]: e.target.value }))
-    setErrors((errs) => (errs[field] ? { ...errs, [field]: undefined } : errs))
-    setStatus('')
-  }
-
-  const handleSubmit = (e) => {
-    e.preventDefault()
-    const form = e.currentTarget
-    const found = validate(values)
-    setErrors(found)
-    if (Object.keys(found).length > 0) {
-      // Wait for the error state to render, then focus the first invalid field
-      requestAnimationFrame(() => form.querySelector('[aria-invalid="true"]')?.focus())
-      return
-    }
-    // TODO: connect to the real enquiry backend. No endpoint exists yet, so the message is
-    // handed to the visitor's email app, addressed to the support address from the footer.
-    const subject = `Enquiry: ${values.program}`
-    const body = [
-      `Name: ${values.name.trim()}`,
-      `Email: ${values.email.trim()}`,
-      `Phone: ${values.phone.trim()}`,
-      `Program of interest: ${values.program}`,
-      '',
-      values.message.trim(),
-    ].join('\n')
-    window.location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
-    setStatus(`Your email app should open with this message. If it doesn't, write to ${EMAIL}.`)
-  }
-
-  const fieldProps = (name) => {
-    const error = errors[name]
-    return {
-      id: `${baseId}-${name}`,
-      name,
-      value: values[name],
-      onChange: update(name),
-      'aria-invalid': error ? 'true' : 'false',
-      'aria-describedby': error ? `${baseId}-${name}-error` : undefined,
-      className: `${inputClass} ${error ? inputError : inputOk}`,
-    }
-  }
-
-  const label = (name, text) => (
-    <label htmlFor={`${baseId}-${name}`} className={labelClass}>
-      {text} <span className="text-rose-600" aria-hidden="true">*</span>
-    </label>
-  )
-
-  const errorText = (name) =>
-    errors[name] && (
-      <p id={`${baseId}-${name}-error`} className="mt-1.5 text-xs text-rose-600">
-        {errors[name]}
-      </p>
-    )
-
-  return (
-    <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-card md:p-8">
-      <h2 className="font-display text-2xl font-semibold text-ink">Send us a message</h2>
-      <p className="mt-2 text-sm text-slate-500">
-        Fields marked <span className="text-rose-600">*</span> are required.
-      </p>
-
-      <form onSubmit={handleSubmit} noValidate className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2">
-        <div className="sm:col-span-2">
-          {label('name', 'Full Name')}
-          <input type="text" autoComplete="name" placeholder="Dr. Jane Doe" {...fieldProps('name')} />
-          {errorText('name')}
-        </div>
-
-        <div>
-          {label('email', 'Email Address')}
-          <input type="email" autoComplete="email" placeholder="you@example.com" {...fieldProps('email')} />
-          {errorText('email')}
-        </div>
-
-        <div>
-          {label('phone', 'Phone Number')}
-          <input type="tel" autoComplete="tel" inputMode="tel" placeholder="+91 98765 43210" {...fieldProps('phone')} />
-          {errorText('phone')}
-        </div>
-
-        <div className="sm:col-span-2">
-          <label htmlFor={`${baseId}-program`} className={labelClass}>
-            Program of Interest
-          </label>
-          <select {...fieldProps('program')} className={`${inputClass} ${inputOk} cursor-pointer`}>
-            <option value={GENERAL}>{GENERAL}</option>
-            {groups.map(([type, titles]) => (
-              <optgroup key={type} label={typeLabel(type)}>
-                {titles.map((title) => (
-                  <option key={title} value={title}>
-                    {title}
-                  </option>
-                ))}
-              </optgroup>
-            ))}
-          </select>
-          {coursesStatus === 'loading' && (
-            <p className="mt-1.5 text-xs text-slate-500">Loading programs…</p>
-          )}
-          {coursesStatus === 'error' && (
-            <p className="mt-1.5 text-xs text-slate-500">
-              Programs couldn&apos;t be loaded. Choose General enquiry and name the program in your message.
-            </p>
-          )}
-        </div>
-
-        <div className="sm:col-span-2">
-          {label('message', 'Message')}
-          <textarea rows={5} placeholder="How can we help?" {...fieldProps('message')} className={`${fieldProps('message').className} resize-y`} />
-          {errorText('message')}
-        </div>
-
-        <div className="sm:col-span-2">
-          <button
-            type="submit"
-            className="group inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-brand px-7 text-sm font-semibold text-ink transition-all duration-300 hover:-translate-y-0.5 hover:bg-glow hover:shadow-glow focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 sm:w-auto motion-reduce:transition-none motion-reduce:hover:translate-y-0"
-          >
-            Send Message
-            <svg viewBox="0 0 20 20" className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M4 10h12 M11 5l5 5-5 5" />
-            </svg>
-          </button>
-          <p role="status" className="mt-3 min-h-5 text-sm text-slate-500">
-            {status}
-          </p>
-        </div>
-      </form>
-    </div>
-  )
-}
-
 function Contact() {
   useEffect(() => {
     document.title = SITE_TITLE
@@ -317,7 +131,16 @@ function Contact() {
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 dot-grid-light" />
         <div className="relative mx-auto grid max-w-[1140px] grid-cols-1 items-start gap-8 px-4 sm:px-6 lg:grid-cols-[5fr_7fr] lg:gap-10">
           <ContactDetails />
-          <ContactForm />
+
+          <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-card md:p-8">
+            <h2 className="font-display text-2xl font-semibold text-ink">Send us a message</h2>
+            <p className="mt-2 text-sm text-slate-500">
+              Fields marked <span className="text-rose-600">*</span> are required.
+            </p>
+            <div className="mt-6">
+              <EnquiryForm />
+            </div>
+          </div>
         </div>
 
         <div className="relative mt-12 text-center">
