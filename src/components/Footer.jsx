@@ -182,12 +182,6 @@ function Footer() {
                 </li>
               ))}
             </ul>
-            {/* Plain block wrapper: no fixed width or overflow clipping, so the glow and arrow move freely */}
-            {group.heading === 'Explore' && (
-              <div className="mt-4">
-                <CoursesButton />
-              </div>
-            )}
           </nav>
         ))}
 
@@ -216,6 +210,11 @@ function Footer() {
               </a>
             </li>
           </ul>
+          {/* "MGA All Courses" button, right below the phone number.
+              Plain block wrapper: no fixed width or overflow clipping, so the glow and arrow move freely */}
+          <div className="mt-4">
+            <CoursesButton />
+          </div>
         </div>
       </div>
 

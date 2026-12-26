@@ -12,6 +12,7 @@ import { loadSurgeryCourses } from '../data/surgeryCourseApi.js'
 import { CourseCardImage } from '../components/CourseCard.jsx'
 import Eyebrow from '../components/Eyebrow.jsx'
 import CareerPathway from '../components/CareerPathway.jsx'
+import TeachingApproach from '../components/TeachingApproach.jsx'
 
 // Solid green for highlighted phrases in light-section headings. (A green-to-coral gradient
 // turns brown/olive in the middle when stretched over several words.)
@@ -977,6 +978,10 @@ function SurgeryHome() {
 
       {/* 4. Accreditation: full-width banner image with link hotspots */}
       <AccreditationSection />
+
+      {/* 4b. How Our Programs Work (teaching approach; components/TeachingApproach.jsx). Placed here for
+          review; move this one line to reposition the whole section. */}
+      <TeachingApproach />
 
       {/* 5. Doctors preview */}
       <section className="bg-white py-20">
