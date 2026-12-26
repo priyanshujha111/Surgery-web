@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { SITE_TITLE } from '../constants/site.js'
 import { EMAIL, PHONE_DISPLAY, PHONE_HREF, socials } from '../data/siteLinks.js'
 import EnquiryForm from '../components/EnquiryForm'
+import Eyebrow from '../components/Eyebrow.jsx'
 
 // Gradient text for highlighted words (same as the About page)
 const gradientDark = 'bg-linear-to-r from-brand to-glow bg-clip-text text-transparent'
@@ -74,10 +75,9 @@ function ContactDetails() {
           ))}
         </ul>
 
-        <p className="mt-8 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.2em] text-brand">
+        <Eyebrow as="p" light trail className="mt-8">
           Follow us
-          <span aria-hidden="true" className="h-px flex-1 bg-linear-to-r from-brand/40 to-transparent" />
-        </p>
+        </Eyebrow>
         <ul className="mt-4 flex flex-wrap gap-3">
           {socials.map((s) => (
             <li key={s.label}>

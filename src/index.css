@@ -12,6 +12,9 @@
   --color-ink: #0a1f1c;
   /* Dark green: gradients, dark buttons and glass panels */
   --color-deep: #0f3b36;
+  /* Home hero background: the dark green sampled from hero-surgery.jpeg's own background (rgb 1,58,33),
+     so the area above the cropped photo, and the photo while it loads, match the photo's tone */
+  --color-forest: #013a21;
   /* Main accent (scrubs green): borders, icons, button fills, and text on dark backgrounds */
   --color-brand: #34d399;
   /* Green for text on light backgrounds (brand is too light there) */
@@ -27,6 +30,10 @@
 
   --font-display: "Sora", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-body: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* Home hero switches to its side-by-side photo layout here (900px), below lg, so a 1024px window
+     at 110% zoom (931 CSS px) keeps it. A named breakpoint sorts correctly with sm/md/lg/xl. */
+  --breakpoint-hero: 56.25rem;
 
   /* Soft green glow used on hover instead of heavy drop shadows */
   --shadow-glow: 0 0 0 1px color-mix(in srgb, var(--color-brand) 35%, transparent),

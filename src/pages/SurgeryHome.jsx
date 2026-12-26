@@ -10,9 +10,12 @@ import { useHospitals } from '../data/hospitalApi.js'
 import { trendingSurgeryCourses } from '../data/surgeryCourses.js'
 import { loadSurgeryCourses } from '../data/surgeryCourseApi.js'
 import { CourseCardImage } from '../components/CourseCard.jsx'
+import Eyebrow from '../components/Eyebrow.jsx'
+import CareerPathway from '../components/CareerPathway.jsx'
 
-// Gradient text for highlighted words: brand-ink to accent on light backgrounds, brand to glow on dark
-const gradientLight = 'bg-linear-to-r from-brand-ink to-accent bg-clip-text text-transparent'
+// Solid green for highlighted phrases in light-section headings. (A green-to-coral gradient
+// turns brown/olive in the middle when stretched over several words.)
+const highlightLight = 'text-brand-ink'
 const gradientDark = 'bg-linear-to-r from-brand to-glow bg-clip-text text-transparent'
 
 const focusRing =
@@ -28,53 +31,6 @@ const stats = [
 
 // Doctors come from the faculty API (data/facultyApi.js), shared with the Doctors page.
 // TODO: replace with confirmed surgery faculty (name, specialty, faculty ID) before publishing.
-
-// TODO: confirm with the academic team what each surgery course really includes. Do not
-// mention live operating, hands-on or clinical training unless a course offers it.
-const pathwaySteps = [
-  {
-    num: '01',
-    badge: 'STEP 1 · FOUNDATION',
-    icon: '🎓',
-    title: 'Enroll in Program',
-    description:
-      'Choose from our surgery fellowship and PG Diploma programs, designed for working medical professionals.',
-  },
-  {
-    num: '02',
-    badge: 'STEP 2 · KNOWLEDGE',
-    icon: '👨‍⚕️',
-    title: 'Learn From Experts',
-    description:
-      'Learn through case discussions, procedure walkthroughs and learning material across general, laparoscopic and specialty surgery.',
-  },
-  {
-    num: '03',
-    badge: 'STEP 3 · APPLY',
-    icon: '🩺',
-    title: 'Case-based Learning',
-    description:
-      'Work through surgical case scenarios covering preoperative assessment, operative decision-making, postoperative care and the management of complications.',
-  },
-  {
-    num: '04',
-    badge: 'STEP 4 · ACHIEVE',
-    icon: '📜',
-    title: 'Get Certified',
-    description:
-      'Receive a certificate on completion, backed by our CPD accreditation and ACTD alignment, to support your surgical career.',
-    badges: ['CPD', 'ACTD'],
-  },
-]
-
-// TODO: add a real outcome figure here (e.g. graduates placed) only once you have surgery data.
-// TODO: confirm "Expert faculty" and "Flexible learning" for the surgery programs.
-const pathwayHighlights = [
-  'Case-based learning',
-  'Globally recognised',
-  'Flexible learning',
-  'Expert faculty',
-]
 
 // Testimonials are shown in production. Set to false to hide the section.
 const SHOW_TESTIMONIALS = true
@@ -166,56 +122,42 @@ const features = [
 // Accreditation badges shown in the "Why choose us" intro. Keep the wording as is.
 const whyBadges = ['CPD', 'ACTD']
 
-// All four share one card size (see AccreditationCard); kind picks how the image is fitted.
-// Images are served locally from public/certificates/; each card links to its official
-// verification page (href) in a new tab.
-const accreditations = [
-  {
-    src: '/certificates/cpd-badge.png',
-    kind: 'logo',
-    title: 'CPD Accredited Badge',
-    href: 'https://directory.cpdstandards.com/providers/medical-global-academy/',
-    alt: 'Accredited CPD & Training Excellence badge, PDCD1106 Dual Training & CPD Accreditation',
-  },
-  {
-    src: '/certificates/actd-badge.png',
-    kind: 'logo',
-    title: 'ACTD Member Seal',
-    href: 'https://www.actd.us/medicalglobalacademy/',
-    alt: 'ACTD — American Council of Training and Development eagle seal',
-  },
-  {
-    src: '/certificates/cpd-certificate.webp',
-    kind: 'certificate',
-    width: 1024,
-    height: 726,
-    title: 'CPD Accreditation Certificate',
-    href: 'https://directory.cpdstandards.com/providers/medical-global-academy/',
-    alt: 'Official Certificate of CPD Accreditation certifying that Medical Global Academy has achieved Dual CPD & Provider of Training Excellence status with The CPD Standards Office, provider number PDCD1106, valid 2026–2028',
-  },
-  {
-    src: '/certificates/actd-certificate.webp',
-    kind: 'certificate',
-    width: 1600,
-    height: 1236,
-    title: 'ACTD Certificate of Accreditation',
-    href: 'https://www.actd.us/medicalglobalacademy/',
-    alt: 'American Council of Training and Development Certificate of Accreditation certifying Medical Global Academy as an accredited professional training institution, accreditation number GNA452N, valid until September 12, 2027',
-  },
-]
+// Accreditation banner: a single designed image that already contains the heading, description,
+// both accreditation rows and both certificates. Served from public/ (Vite serves it by URL, no import).
+// The filename has spaces, so the URL is percent-encoded.
+const ACCREDITATION_BANNER = {
+  src: '/Globally%20Recognised%20Certification%20Showcase.png',
+  width: 1916,
+  height: 821,
+}
 
-// Left-side details of the Accreditation section. The wording comes from the certificates
-// above (provider/accreditation numbers and validity dates). Keep them in sync if a certificate is renewed.
-const accreditationDetails = [
+// Official verification pages, and the original certificate files in public/certificates/
+const CPD_VERIFY_URL = 'https://directory.cpdstandards.com/providers/medical-global-academy/'
+const ACTD_VERIFY_URL = 'https://www.actd.us/medicalglobalacademy/'
+
+// Invisible link hotspots over the banner. Positions are percentages of the banner's own size
+// (measured on the 1916x821 original), so they stay over the same spots at every screen width.
+// If the banner image is ever replaced, re-measure these boxes.
+const accreditationHotspots = [
   {
-    name: 'CPD Accreditation',
-    body: 'Dual CPD & Provider of Training Excellence, awarded by The CPD Standards Office.',
-    meta: 'Provider no. PDCD1106 · Valid 2026–2028',
+    label: 'Verify CPD Accreditation on The CPD Standards Office directory (opens in a new tab)',
+    href: CPD_VERIFY_URL,
+    box: { left: 3.9, top: 44.8, width: 44.3, height: 22.4 }, // "CPD Accreditation" row
   },
   {
-    name: 'ACTD Accreditation',
-    body: 'Accredited professional training institution, certified by the American Council of Training and Development.',
-    meta: 'Accreditation no. GNA452N · Valid until 12 September 2027',
+    label: 'Verify ACTD Accreditation on the American Council of Training and Development site (opens in a new tab)',
+    href: ACTD_VERIFY_URL,
+    box: { left: 3.9, top: 68.9, width: 44.3, height: 22.4 }, // "ACTD Accreditation" row
+  },
+  {
+    label: 'Open the CPD Accreditation certificate in full size (opens in a new tab)',
+    href: '/certificates/cpd-certificate.webp',
+    box: { left: 51.0, top: 24.4, width: 23.4, height: 47.0 }, // CPD certificate
+  },
+  {
+    label: 'Open the ACTD Certificate of Accreditation in full size (opens in a new tab)',
+    href: '/certificates/actd-certificate.webp',
+    box: { left: 74.9, top: 29.8, width: 23.0, height: 44.0 }, // ACTD certificate
   },
 ]
 
@@ -236,21 +178,7 @@ function Icon({ path, className = 'h-5 w-5', strokeWidth = 1.8 }) {
   )
 }
 
-const checkPath = 'M3 8.5l3.5 3.5 6.5-7'
 const shieldCheckPath = 'M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z M9 12l2 2 4-4'
-
-// Thin brand line + small caps label, used above section headings
-function Eyebrow({ children, light = false, center = false }) {
-  const tone = light ? 'text-brand' : 'text-brand-ink'
-  const line = light ? 'bg-brand' : 'bg-brand-ink'
-  return (
-    <span className={`inline-flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.22em] ${tone}`}>
-      <span aria-hidden="true" className={`h-px w-8 ${line}`} />
-      {children}
-      {center && <span aria-hidden="true" className={`h-px w-8 ${line}`} />}
-    </span>
-  )
-}
 
 function AccentRule({ center = false }) {
   return (
@@ -290,131 +218,62 @@ function useReveal(threshold = 0.15) {
   return [ref, shown]
 }
 
-function AccreditationCard({ item, failed, onError }) {
-  const isLogo = item.kind === 'logo'
-
-  // If the image can't load, show a simple seal with the item's name instead of hiding the card,
-  // so the section always renders and the card still links to the official record.
-  const imageEl = failed ? (
-    <span className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-linear-to-br from-white to-slate-50 p-3 text-center">
-      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-linear-to-br from-brand to-glow text-ink sm:h-12 sm:w-12">
-        <Icon path={shieldCheckPath} className="h-5 w-5 sm:h-6 sm:w-6" strokeWidth={2} />
-      </span>
-      <span className="font-display text-xs font-semibold leading-snug text-ink sm:text-sm">{item.title}</span>
-    </span>
-  ) : (
-    <span className={isLogo ? 'absolute inset-0 flex items-center justify-center' : 'absolute inset-2'}>
-      <ProtectedImage
-        src={item.src}
-        alt={item.alt}
-        loading="lazy"
-        decoding="async"
-        onError={() => onError(item.src)}
-        className={isLogo ? 'h-auto max-h-[75%] w-auto max-w-[85%] object-contain' : 'h-full w-full object-contain'}
-      />
-    </span>
-  )
-
-  return (
-    <a
-      href={item.href}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label={`Open ${item.title} verification page (opens in a new tab)`}
-      className={`group relative block aspect-[3/2] w-full overflow-hidden rounded-xl border border-slate-200 border-t-2 border-t-brand bg-white shadow-card transition-all duration-300 hover:-translate-y-1 hover:shadow-glow ${focusRing}`}
-    >
-      {imageEl}
-    </a>
-  )
-}
-
-// Accreditation: content on the LEFT, all certificates and badges on the RIGHT (2x2 grid).
-// On mobile the content comes first and the certificates stack below it.
+// Accreditation: one full-width banner image (heading, text, accreditation rows and certificates are
+// all part of the image), with invisible link hotspots laid over it. The image keeps its aspect ratio
+// at every width (w-full h-auto), and the hotspots are positioned in percentages of the same box,
+// so they track the image exactly. The text inside the image isn't readable by search engines or
+// screen readers, so the heading is repeated as an sr-only h2 and the alt text carries the content.
 function AccreditationSection() {
-  const [failed, setFailed] = useState(() => new Set())
-  const [leftRef, leftShown] = useReveal(0.15)
-  const [rightRef, rightShown] = useReveal(0.1)
-
-  const markFailed = (src) => setFailed((prev) => new Set(prev).add(src))
-  // Every item always renders; a failed image is swapped for a fallback seal in the card.
-  const items = accreditations
-
   return (
-    <section id="accreditation" className="bg-page pt-12 pb-20 md:pt-16">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14">
-          {/* LEFT: content */}
-          <div
-            ref={leftRef}
-            className={`transition-all duration-700 ease-out motion-reduce:translate-y-0 motion-reduce:opacity-100 motion-reduce:transition-none ${
-              leftShown ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'
-            }`}
-          >
-            <Eyebrow>Accreditation</Eyebrow>
-            <h2 className="mt-4 font-display text-3xl font-bold leading-[1.15] tracking-tight text-ink md:text-4xl">
-              Globally recognised &amp; <span className={gradientLight}>CPD/ACTD</span> aligned
-              certification
-            </h2>
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-600">
-              Our programmes are backed by CPD accreditation and ACTD alignment. Open a certificate to
-              view it in full size, or tap Verify to see the official accreditation record.
-            </p>
-
-            <ul className="mt-8 space-y-4">
-              {accreditationDetails.map((detail) => (
-                <li
-                  key={detail.name}
-                  className="flex items-start gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-card transition-all duration-300 hover:-translate-y-0.5 hover:border-brand/50 hover:shadow-glow"
-                >
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-linear-to-br from-brand to-glow text-ink">
-                    <Icon path={shieldCheckPath} className="h-6 w-6" strokeWidth={2} />
-                  </span>
-                  <div className="min-w-0">
-                    <h3 className="font-display text-base font-semibold text-ink">{detail.name}</h3>
-                    <p className="mt-1 text-sm leading-relaxed text-slate-600">{detail.body}</p>
-                    <p className="mt-2 text-xs font-semibold tracking-wide text-brand-ink">{detail.meta}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* RIGHT: all badges and certificates */}
-          <div
-            ref={rightRef}
-            className="grid grid-cols-2 gap-4 sm:gap-5"
-          >
-            {items.map((item, i) => (
-              <div
-                key={item.src}
-                style={{ transitionDelay: rightShown ? `${i * 100}ms` : '0ms' }}
-                className={`transition-all duration-700 ease-out motion-reduce:translate-y-0 motion-reduce:opacity-100 motion-reduce:transition-none ${
-                  rightShown ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'
-                }`}
-              >
-                <AccreditationCard item={item} failed={failed.has(item.src)} onError={markFailed} />
-              </div>
-            ))}
-          </div>
-        </div>
+    <section id="accreditation" aria-labelledby="accreditation-heading" className="bg-page">
+      <h2 id="accreditation-heading" className="sr-only">
+        Globally recognised &amp; CPD/ACTD aligned certification
+      </h2>
+      <div className="relative w-full">
+        <ProtectedImage
+          src={ACCREDITATION_BANNER.src}
+          width={ACCREDITATION_BANNER.width}
+          height={ACCREDITATION_BANNER.height}
+          loading="lazy"
+          decoding="async"
+          alt="Accreditation. Our programmes are backed by CPD accreditation and ACTD alignment. CPD Accreditation: Dual CPD & Provider of Training Excellence, awarded by The CPD Standards Office, provider no. PDCD1106, valid 2026–2028. ACTD Accreditation: accredited professional training institution, certified by the American Council of Training and Development, accreditation no. GNA452N, valid until 12 September 2027. Shown with both accreditation certificates."
+          className="block h-auto w-full"
+        />
+        {accreditationHotspots.map((spot) => (
+          <a
+            key={spot.href}
+            href={spot.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={spot.label}
+            title={spot.label}
+            style={{
+              left: `${spot.box.left}%`,
+              top: `${spot.box.top}%`,
+              width: `${spot.box.width}%`,
+              height: `${spot.box.height}%`,
+            }}
+            className={`absolute z-10 block rounded-xl ${focusRing}`}
+          />
+        ))}
       </div>
     </section>
   )
 }
 
-// Positions suit the illustration sitting in the LEFT column on desktop:
-// both badges stay inside the hero's padding so nothing is clipped at the page edge.
+// Positions inside the badge area over the photo: CPD top-left, ACTD bottom-right
 const heroBadges = [
   {
     title: 'CPD Accredited',
     subtitle: 'The CPD Standards Office',
-    position: '-left-3 top-8 sm:-left-8 lg:-left-4 xl:-left-8',
+    position: 'left-4 top-4 sm:left-6 sm:top-6 hero:left-6 hero:top-8',
     delay: '',
   },
   {
     title: 'ACTD Aligned',
-    subtitle: 'American Council of Training & Development',
-    position: '-right-3 bottom-10 sm:-right-8',
+    subtitle: 'American Council of Training',
+    // 900-1279px: flush with the box bottom, so it sits on the gowns below the right doctor's face.
+    position: 'right-4 bottom-4 sm:right-6 sm:bottom-6 hero:right-0 hero:bottom-0 xl:bottom-8',
     delay: '[animation-delay:1.5s]',
   },
 ]
@@ -429,255 +288,40 @@ const heroTrust = [
   { label: 'Case-based Learning', icon: 'M9 4h6v3H9z M7 5H5v15h14V5h-2 M9 12h6 M9 16h4' },
 ]
 
-// Hero illustration, drawn on a 400x500 grid (same 4:5 ratio as the card).
-// Everything sits in the band the floating badges leave free, checked at the smallest card
-// (340px wide, where the badges cover the most): "CPD Accredited" covers roughly x < 235,
-// y < 130 and "ACTD Aligned" x > 165, y > 360; the caption pill sits below y 455 on the left.
-const LAMP = { x: 284, y: 172, r: 52 }
+// Hero background photo (public/). A wide banner: dark empty area on the left for the text,
+// surgeons on the right, with its own green arc, "+" marks and wave baked in, so nothing extra
+// is drawn over it.
+const HERO_IMAGE_SRC = '/hero-surgery.jpeg'
 
-// Concentric rings of small LEDs in the lamp head: [radius, number of dots, dot radius]
-const lampRings = [
-  [37, 15, 2.5],
-  [25, 10, 2.3],
-  [14, 6, 2.1],
-]
-
-const lampDots = lampRings.flatMap(([ring, count, r], ringIndex) =>
-  Array.from({ length: count }, (_, i) => {
-    // Offset every other ring by half a step so the dots don't line up
-    const angle = ((i + (ringIndex % 2) * 0.5) / count) * Math.PI * 2
-    return {
-      key: `${ring}-${i}`,
-      cx: +(LAMP.x + Math.cos(angle) * ring).toFixed(2),
-      cy: +(LAMP.y + Math.sin(angle) * ring).toFixed(2),
-      r,
-    }
-  })
-)
-
-// Small "+" marks scattered in the free space: [x, y, size, colour class]
-const plusMarks = [
-  [36, 248, 5, 'stroke-white'],
-  [376, 132, 4, 'stroke-accent-soft'],
-  [372, 328, 5, 'stroke-white'],
-  [140, 420, 4, 'stroke-accent-soft'],
-  [190, 222, 3, 'stroke-white'],
-]
-
-// Suture thread trailing from the needle's swaged end, drawn with pathLength="100"
-const threadPath =
-  'M129 182 C142 214 108 238 80 230 S36 252 50 286 S112 318 96 356 S56 408 112 432'
-
-// All motion is opt-in (no-preference), so prefers-reduced-motion users get a still image
-// with the thread fully drawn. No SMIL is used, so CSS alone controls every animation.
-const surgStyles = `
-@media (prefers-reduced-motion: no-preference) {
-  @keyframes mga-surg-pulse {
-    0%, 100% { opacity: 0.55; }
-    50% { opacity: 1; }
-  }
-  @keyframes mga-surg-draw {
-    0% { stroke-dashoffset: 100; opacity: 1; }
-    55% { stroke-dashoffset: 0; opacity: 1; }
-    85% { stroke-dashoffset: 0; opacity: 1; }
-    100% { stroke-dashoffset: 0; opacity: 0; }
-  }
-  @keyframes mga-surg-shine {
-    0%, 15% { transform: translate(0, 0); opacity: 0; }
-    25% { opacity: 1; }
-    55% { transform: translate(38px, 1px); opacity: 1; }
-    65%, 100% { transform: translate(44px, 1px); opacity: 0; }
-  }
-  .mga-surg-glow { animation: mga-surg-pulse 5s ease-in-out infinite; }
-  .mga-surg-thread {
-    stroke-dasharray: 100;
-    animation: mga-surg-draw 7s ease-in-out infinite;
-  }
-  .mga-surg-gleam {
-    opacity: 0;
-    animation: mga-surg-shine 4.5s ease-in-out infinite;
-  }
-}
-`
-
-// Gradient stops take the theme colours through CSS variables
-const stop = (color, opacity = 1) => ({ stopColor: `var(--color-${color})`, stopOpacity: opacity })
-
-function SurgeryIllustration() {
+// The two floating badges, over the photo.
+// Below 900px (stacked layout) this box also holds the photo, in normal flow and full-bleed, so its
+// height always comes from the photo's width and the badges always sit on it. Phones (<640px) trim
+// only the empty dark-green left part of the banner (left of the arc), so the scene is a usable size;
+// all three doctors (heads included), the arc and both "+" marks stay in frame. 640px+ shows the whole
+// banner. The full height is shown (the main surgeon's cap starts ~82px from the top), with no top fade.
+// From 900px the photo is the section background instead (see the hero <img>), and this box only
+// positions the badges over it. Its height tracks the photo (width-driven up to 1600px): 31.4vw is the
+// main surgeon's face line (source y ~190 of 692) above the hero bottom, so the CPD badge's lower edge
+// stays ~20px above his face at every width.
+function HeroBadges() {
   return (
-    <svg
-      viewBox="0 0 400 500"
-      preserveAspectRatio="xMidYMid slice"
-      role="img"
-      aria-label="Illustration of surgical instruments under an operating lamp"
-      className="absolute inset-0 h-full w-full"
-    >
-      <style>{surgStyles}</style>
-      <defs>
-        <pattern id="mga-surg-dots" width="22" height="22" patternUnits="userSpaceOnUse">
-          <circle cx="1" cy="1" r="1" className="fill-white" fillOpacity="0.07" />
-        </pattern>
-        <radialGradient id="mga-surg-fade" cx="50%" cy="45%" r="60%">
-          <stop offset="0%" stopColor="#ffffff" />
-          <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
-        </radialGradient>
-        <mask id="mga-surg-dots-mask">
-          <rect width="400" height="500" fill="url(#mga-surg-fade)" />
-        </mask>
-        {/* Mint glow around the lamp head */}
-        <radialGradient id="mga-surg-lamp-glow">
-          <stop offset="0%" style={stop('glow', 0.55)} />
-          <stop offset="50%" style={stop('brand', 0.18)} />
-          <stop offset="100%" style={stop('brand', 0)} />
-        </radialGradient>
-        {/* Light falling from the lamp onto the instruments */}
-        <linearGradient id="mga-surg-beam" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" style={stop('glow', 0.2)} />
-          <stop offset="100%" style={stop('glow', 0)} />
-        </linearGradient>
-        <radialGradient id="mga-surg-backlight" cx="62%" cy="32%" r="60%">
-          <stop offset="0%" style={stop('brand', 0.22)} />
-          <stop offset="100%" style={stop('brand', 0)} />
-        </radialGradient>
-        <filter id="mga-surg-soft" x="-20%" y="-20%" width="140%" height="140%">
-          <feGaussianBlur stdDeviation="7" />
-        </filter>
-        <radialGradient id="mga-surg-gleam-fill">
-          <stop offset="0%" stopColor="#ffffff" />
-          <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-
-      {/* Background: soft green backlight + dot grid faded towards the edges */}
-      <g aria-hidden="true">
-        <rect width="400" height="500" fill="url(#mga-surg-backlight)" />
-        <rect width="400" height="500" fill="url(#mga-surg-dots)" mask="url(#mga-surg-dots-mask)" />
-      </g>
-
-      {/* Small "+" marks */}
-      <g aria-hidden="true" strokeWidth="1.5" strokeLinecap="round" strokeOpacity="0.35">
-        {plusMarks.map(([x, y, s, tone]) => (
-          <path key={`${x}-${y}`} className={tone} d={`M${x - s} ${y}h${s * 2} M${x} ${y - s}v${s * 2}`} />
-        ))}
-      </g>
-
-      {/* Overhead operating lamp: ceiling arm, glow, light beam, head with rings of LEDs */}
-      <g aria-hidden="true">
-        <path
-          d={`M${LAMP.x - 46} ${LAMP.y + 24} L${LAMP.x + 46} ${LAMP.y + 24} L410 352 L138 352 Z`}
-          fill="url(#mga-surg-beam)"
-          filter="url(#mga-surg-soft)"
-          className="mga-surg-glow"
+    <div className="relative -mx-4 sm:-mx-6 hero:mx-0 hero:h-[clamp(240px,calc(31.4vw-16px),480px)] hero:self-end motion-safe:animate-fade-in [animation-delay:300ms]">
+      {/* Clip box: full photo height, right-aligned. Phones: 880 of the 1600 source px wide
+          (img is 1600/880 = 181.8182% of the box). 640px+: full width. */}
+      <div className="relative aspect-[880/692] overflow-hidden bg-forest sm:aspect-[1600/692] hero:hidden">
+        <img
+          src={HERO_IMAGE_SRC}
+          alt=""
+          width="1600"
+          height="692"
+          decoding="async"
+          className="pointer-events-none absolute bottom-0 right-0 block h-auto w-[181.8182%] max-w-none sm:w-full"
         />
-        <circle cx={LAMP.x} cy={LAMP.y} r="92" fill="url(#mga-surg-lamp-glow)" className="mga-surg-glow" />
-
-        <g fill="none" className="stroke-glow" strokeOpacity="0.7" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d={`M${LAMP.x} ${LAMP.y - LAMP.r} V84 Q${LAMP.x} 62 308 56 L346 48 V0`} />
-          <circle cx={LAMP.x} cy="84" r="4.5" className="fill-ink" />
-          <circle cx="346" cy="48" r="4.5" className="fill-ink" />
-        </g>
-
-        <circle cx={LAMP.x} cy={LAMP.y} r={LAMP.r} className="fill-ink stroke-glow" fillOpacity="0.85" strokeOpacity="0.8" strokeWidth="2" />
-        <circle cx={LAMP.x} cy={LAMP.y} r={LAMP.r - 7} fill="none" className="stroke-brand" strokeOpacity="0.4" strokeWidth="1" />
-        <g className="mga-surg-glow">
-          {lampDots.map((d) => (
-            <circle key={d.key} cx={d.cx} cy={d.cy} r={d.r} className="fill-glow" fillOpacity="0.9" />
-          ))}
-        </g>
-        {/* Sterile centre handle */}
-        <circle cx={LAMP.x} cy={LAMP.y} r="6" className="fill-ink stroke-glow" strokeOpacity="0.8" strokeWidth="1.5" />
-      </g>
-
-      {/* Curved suture needle with its thread */}
-      <g aria-hidden="true" strokeLinecap="round" strokeLinejoin="round">
-        <path
-          className="mga-surg-thread stroke-brand"
-          d={threadPath}
-          pathLength="100"
-          fill="none"
-          strokeWidth="1.8"
-          strokeOpacity="0.85"
-        />
-        {/* Crescent needle: sharp point on the left, swaged end on the right */}
-        <path
-          d="M60 183 A35 35 0 0 1 130 182 L126 182 A31 31 0 0 0 64 184 Z"
-          className="fill-glow stroke-glow"
-          fillOpacity="0.85"
-          strokeOpacity="0.9"
-          strokeWidth="1"
-        />
-        <rect x="124" y="179" width="8" height="5" rx="1.5" className="fill-white" fillOpacity="0.85" />
-      </g>
-
-      {/* Scalpel: #10-style blade pointing left, flat handle with grip lines */}
-      <g aria-hidden="true" transform="translate(0 10) rotate(-14 250 255)" strokeLinecap="round" strokeLinejoin="round">
-        <path
-          d="M148 252 C160 266 186 267 207 263 L207 248 L148 252 Z"
-          className="fill-white stroke-glow"
-          fillOpacity="0.14"
-          strokeOpacity="0.9"
-          strokeWidth="1.6"
-        />
-        <path d="M207 251 H218 V260 H207" fill="none" className="stroke-glow" strokeOpacity="0.7" strokeWidth="1.4" />
-        <rect x="218" y="247" width="142" height="15" rx="5" className="fill-ink stroke-glow" fillOpacity="0.6" strokeOpacity="0.85" strokeWidth="1.8" />
-        <g className="stroke-glow" strokeOpacity="0.45" strokeWidth="1.2">
-          {[300, 308, 316, 324, 332, 340].map((x) => (
-            <path key={x} d={`M${x} 251 v7`} />
-          ))}
-        </g>
-        {/* Gleam that runs along the cutting edge */}
-        <ellipse className="mga-surg-gleam" cx="162" cy="262" rx="7" ry="2" fill="url(#mga-surg-gleam-fill)" />
-      </g>
-
-      {/* Curved forceps (ring handles on the right, curved jaws pointing left) */}
-      <g
-        aria-hidden="true"
-        transform="translate(0 10) rotate(-14 250 320)"
-        fill="none"
-        className="stroke-glow"
-        strokeOpacity="0.85"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <circle cx="338" cy="309" r="10" />
-        <circle cx="338" cy="331" r="10" />
-        <path d="M328 311 L262 318.5" />
-        <path d="M328 329 L262 321.5" />
-        {/* Ratchet near the rings */}
-        <path d="M314 316 l4 -1.5 M314 324 l4 1.5" strokeOpacity="0.5" strokeWidth="1.2" />
-        <rect x="250" y="315" width="14" height="10" rx="2.5" className="fill-ink" fillOpacity="0.7" />
-        <path d="M250 318 Q205 314 170 299" />
-        <path d="M250 322 Q207 320 172 303" />
-      </g>
-    </svg>
-  )
-}
-
-function HeroVisual() {
-  return (
-    <div className="relative mx-auto w-full max-w-[340px] sm:max-w-[400px] lg:max-w-[440px] motion-safe:animate-fade-in [animation-delay:300ms]">
-      {/* Brand glow behind the card */}
-      <div
-        aria-hidden="true"
-        className="absolute -inset-6 rounded-[2rem] bg-[radial-gradient(circle_at_50%_40%,color-mix(in_srgb,var(--color-brand)_28%,transparent),transparent_70%)] blur-2xl"
-      />
-      <div className="relative aspect-[4/5] overflow-hidden rounded-xl border border-brand/30 bg-linear-to-br from-deep via-ink to-accent/25 shadow-glow">
-        <SurgeryIllustration />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-linear-to-t from-ink/60 via-transparent to-transparent"
-        />
-        {/* Bottom-left and below the "ACTD Aligned" badge's lowest point, so the two never meet */}
-        <span className="absolute bottom-2 left-4 rounded-md border border-brand/40 bg-ink/75 px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.1em] text-glow backdrop-blur sm:bottom-2.5">
-          Skill · Precision · Practice
-        </span>
       </div>
-
       {heroBadges.map((badge) => (
         <div
           key={badge.title}
-          className={`absolute ${badge.position} flex max-w-[210px] items-center gap-3 rounded-xl border border-slate-200 bg-white/95 px-4 py-3 shadow-card backdrop-blur motion-safe:animate-float ${badge.delay}`}
+          className={`absolute ${badge.position} flex max-w-[210px] items-center gap-2.5 rounded-xl border border-slate-200 bg-white/95 px-3.5 py-3 shadow-card motion-safe:animate-float ${badge.delay}`}
         >
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand text-ink">
             <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -686,7 +330,7 @@ function HeroVisual() {
           </span>
           <span className="min-w-0">
             <span className="block font-display text-sm font-semibold text-ink">{badge.title}</span>
-            <span className="block text-[11px] leading-snug text-slate-600">{badge.subtitle}</span>
+            <span className="block whitespace-nowrap text-[10.5px] leading-snug text-slate-600">{badge.subtitle}</span>
           </span>
         </div>
       ))}
@@ -698,7 +342,7 @@ function SectionHeading({ children, light = false }) {
   return (
     <div className="text-center mb-12">
       <h2
-        className={`font-display text-3xl md:text-4xl font-bold tracking-tight ${
+        className={`font-display text-2xl font-bold leading-[1.15] tracking-tight md:text-3xl ${
           light ? 'text-white' : 'text-ink'
         }`}
       >
@@ -735,7 +379,7 @@ function Stars({ rating }) {
 
 function TestimonialCard({ t }) {
   return (
-    <article className="mx-3 flex w-[300px] shrink-0 flex-col rounded-xl border border-slate-200 bg-white p-6 shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-brand/50 hover:shadow-glow sm:w-[340px]">
+    <article className="mx-3 flex w-[300px] max-w-[calc(100%-1.5rem)] shrink-0 flex-col rounded-xl border border-slate-200 bg-white p-6 shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-brand/50 hover:shadow-glow sm:w-[340px]">
       {/* Quote mark + rating */}
       <div className="flex items-center justify-between gap-3">
         <svg viewBox="0 0 32 24" className="h-6 w-8 text-accent" fill="currentColor" aria-hidden="true">
@@ -770,7 +414,9 @@ function TestimonialCard({ t }) {
 }
 
 // Endless right-to-left scroll. The list is rendered twice and the track moves by exactly half,
-// so the loop is seamless. Pauses on hover. Reduced-motion users get a normal swipeable row.
+// so the loop is seamless. Pauses on hover. Reduced-motion users (e.g. Windows "Animation effects"
+// off) get a static wrapping grid of the six cards instead: no scrolling row, no horizontal
+// scrollbar, and the duplicate copy is hidden.
 function TestimonialsMarquee() {
   return (
     <div className="relative">
@@ -784,17 +430,16 @@ function TestimonialsMarquee() {
         .mga-testimonials-viewport:focus-within .mga-testimonials-track { animation-play-state: paused; }
         @media (prefers-reduced-motion: reduce) {
           .mga-testimonials-track { animation: none; }
-          .mga-testimonials-viewport { overflow-x: auto; }
         }
       `}</style>
 
-      <div className="mga-testimonials-viewport overflow-hidden py-6 [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]">
-        <div className="mga-testimonials-track flex w-max">
+      <div className="mga-testimonials-viewport overflow-hidden py-6 [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)] motion-reduce:[mask-image:none]">
+        <div className="mga-testimonials-track flex w-max motion-reduce:w-auto motion-reduce:flex-wrap motion-reduce:justify-center motion-reduce:gap-y-6">
           {testimonials.map((t) => (
             <TestimonialCard key={`a-${t.name}`} t={t} />
           ))}
           {testimonials.map((t) => (
-            <div key={`b-${t.name}`} aria-hidden="true" className="flex">
+            <div key={`b-${t.name}`} aria-hidden="true" className="flex motion-reduce:hidden">
               <TestimonialCard t={t} />
             </div>
           ))}
@@ -930,9 +575,14 @@ function TrendingCourses() {
   )
 }
 
-// Pill card: logo badge on the left, name on the right
+// Pill card: logo badge on the left, name on the right. Shared with the loading skeleton, so it
+// holds only the shape; the width cap keeps long names on one line (they truncate with an ellipsis).
 const hospitalPillClass =
-  'flex shrink-0 items-center gap-3 rounded-full border border-slate-200 bg-white py-2 pl-2 pr-6 shadow-card transition-colors duration-300 hover:border-brand/50 motion-reduce:transition-none'
+  'flex max-w-[min(24rem,calc(100vw-2rem))] shrink-0 items-center gap-2.5 rounded-full border border-slate-200 bg-white py-1.5 pl-1.5 pr-5 shadow-card'
+
+// Hover for the real pills only (not the skeleton): small lift plus the soft green glow
+const hospitalPillHoverClass =
+  'transition duration-200 ease-out hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-glow motion-reduce:transition-none motion-reduce:hover:translate-y-0'
 
 // Seconds per hospital for one full loop of the carousel (lower = faster)
 const HOSPITAL_SCROLL_SECONDS = 5
@@ -948,10 +598,17 @@ const initials = (name) =>
 
 function HospitalLogo({ src, name }) {
   const [failed, setFailed] = useState(false)
+  const showImage = src && !failed
+
+  // Logos keep a plain white badge (most are white-background images); the initials fallback gets the
+  // same brand-to-accent tint as DoctorAvatar's fallback circle
+  const tone = showImage
+    ? 'border-slate-200 bg-white'
+    : 'border-brand/20 bg-linear-145 from-brand/10 to-accent/14'
 
   return (
-    <span className="flex h-11 w-[4.5rem] shrink-0 items-center justify-center overflow-hidden rounded-full border border-slate-200 bg-white px-2">
-      {src && !failed ? (
+    <span className={`flex h-11 w-[4.5rem] shrink-0 items-center justify-center overflow-hidden rounded-full border px-2 ${tone}`}>
+      {showImage ? (
         // The pill shows the name, so the logo is decorative
         <img
           src={src}
@@ -981,9 +638,9 @@ function HospitalRow({ hospitals, duplicate = false }) {
       }`}
     >
       {hospitals.map((hospital) => (
-        <li key={hospital.name} className={hospitalPillClass}>
+        <li key={hospital.name} title={hospital.name} className={`${hospitalPillClass} ${hospitalPillHoverClass}`}>
           <HospitalLogo key={hospital.logo} src={hospital.logo} name={hospital.name} />
-          <span className="whitespace-nowrap font-display text-sm font-semibold text-ink md:text-base">
+          <span className="min-w-0 truncate font-display text-sm font-semibold text-ink md:text-base">
             {hospital.name}
           </span>
         </li>
@@ -1007,8 +664,8 @@ function HospitalNetwork() {
         <div className="text-center mb-12">
           <Eyebrow center>Hospital Network</Eyebrow>
           {/* One weight up from the other section headings (font-bold) so this one stands out */}
-          <h2 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-ink md:text-5xl">
-            Our <span className={gradientLight}>Hospital Network</span>
+          <h2 className="mt-4 font-display text-2xl font-extrabold leading-[1.15] tracking-tight text-ink md:text-3xl">
+            Our <span className={highlightLight}>Hospital Network</span>
           </h2>
           <AccentRule center />
         </div>
@@ -1021,7 +678,7 @@ function HospitalNetwork() {
       {/* Full-width track; edges fade out. With reduced motion it becomes a static, wrapped list. */}
       <div className="overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)] motion-reduce:[mask-image:none]">
         {status === 'loading' ? (
-          <div aria-busy="true" className="flex w-max gap-4 px-4 motion-reduce:mx-auto motion-reduce:w-auto motion-reduce:max-w-6xl motion-reduce:flex-wrap motion-reduce:justify-center">
+          <div aria-busy="true" className="flex w-max gap-4 px-4 py-4 motion-reduce:mx-auto motion-reduce:w-auto motion-reduce:max-w-6xl motion-reduce:flex-wrap motion-reduce:justify-center">
             {Array.from({ length: 6 }, (_, i) => (
               <div key={i} aria-hidden="true" className={`${hospitalPillClass} animate-pulse`}>
                 <span className="h-11 w-[4.5rem] rounded-full bg-slate-100" />
@@ -1032,7 +689,7 @@ function HospitalNetwork() {
         ) : (
           // Two copies side by side; moving by half (-50%) loops seamlessly
           <div
-            className="flex w-max animate-marquee py-2 hover:[animation-play-state:paused] motion-reduce:mx-auto motion-reduce:w-auto motion-reduce:max-w-6xl motion-reduce:animate-none motion-reduce:px-4"
+            className="flex w-max animate-marquee py-4 hover:[animation-play-state:paused] motion-reduce:mx-auto motion-reduce:w-auto motion-reduce:max-w-6xl motion-reduce:animate-none motion-reduce:px-4"
             style={{ animationDuration: `${hospitals.length * HOSPITAL_SCROLL_SECONDS}s` }}
           >
             <HospitalRow hospitals={hospitals} />
@@ -1054,28 +711,30 @@ function FeatureCard({ feature, index, shown }) {
         shown ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'
       }`}
     >
-      <article className="group relative h-full overflow-hidden rounded-2xl border border-slate-200 bg-white p-7 shadow-card transition-all duration-300 hover:-translate-y-1.5 hover:border-brand/50 hover:shadow-glow">
+      <article className="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 shadow-card transition-all duration-300 hover:-translate-y-1.5 hover:border-brand/50 hover:shadow-glow">
         {/* Soft teal wash that fades in on hover */}
         <span
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-linear-to-br from-brand/0 via-brand/0 to-brand/10 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
         />
 
-        {/* Large number watermark */}
+        {/* Faint step number (40px) in the top-right corner. It ends above where the description starts,
+            and the heading row's right padding (pr-16) keeps long headings from running under it. */}
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute -right-1 -top-3 select-none font-display text-8xl font-bold leading-none text-brand/10 transition-colors duration-300 group-hover:text-brand/20"
+          className="pointer-events-none absolute right-4 top-3 select-none font-display text-[2.5rem] font-bold leading-none text-brand/10 transition-colors duration-300 group-hover:text-brand/20"
         >
           {String(index + 1).padStart(2, '0')}
         </span>
 
-        {/* Icon in a teal gradient container */}
-        <div className="relative flex h-14 w-14 items-center justify-center rounded-xl bg-linear-to-br from-brand to-glow text-ink shadow-card transition-transform duration-300 group-hover:scale-110">
-          <Icon path={feature.icon} className="h-7 w-7" />
+        {/* Icon in a teal gradient container, with the heading beside it */}
+        <div className="relative flex items-center gap-3 pr-16">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-brand to-glow text-ink shadow-card transition-transform duration-300 group-hover:scale-110">
+            <Icon path={feature.icon} className="h-5 w-5" />
+          </div>
+          <h3 className="min-w-0 font-display text-base font-semibold leading-snug text-ink">{feature.title}</h3>
         </div>
-
-        <h3 className="relative mt-6 font-display text-xl font-semibold text-ink">{feature.title}</h3>
-        <p className="relative mt-3 text-sm leading-relaxed text-slate-600 md:text-[15px]">
+        <p className="relative mt-2 text-sm leading-normal text-slate-600">
           {feature.description}
         </p>
 
@@ -1098,7 +757,7 @@ function WhyChooseUs() {
   return (
     <section
       aria-labelledby="why-choose-heading"
-      className="relative overflow-hidden bg-white py-20 md:py-24"
+      className="relative overflow-hidden bg-white py-16 md:py-20"
     >
       {/* Soft teal glows in the background */}
       <div
@@ -1122,12 +781,12 @@ function WhyChooseUs() {
             <Eyebrow>Why Choose Us</Eyebrow>
             <h2
               id="why-choose-heading"
-              className="mt-4 font-display text-3xl font-bold leading-[1.15] tracking-tight text-ink md:text-5xl"
+              className="mt-4 font-display text-2xl font-bold leading-[1.15] tracking-tight text-ink md:text-3xl"
             >
-              Learn Surgery the Way <span className={gradientLight}>Specialists Teach It</span>
+              Learn Surgery the Way <span className={highlightLight}>Specialists Teach It</span>
             </h2>
             {/* TODO: confirm "specialist-led" for the surgery programs. */}
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-600 md:text-lg">
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-600">
               Medical Global Academy offers specialist-led surgery education, designed to help
               healthcare professionals advance their careers with confidence.
             </p>
@@ -1162,7 +821,7 @@ function WhyChooseUs() {
         {/* Feature cards */}
         <div
           ref={gridRef}
-          className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6"
+          className="mt-12 grid grid-cols-1 items-start gap-4 sm:grid-cols-2 lg:grid-cols-3"
         >
           {features.map((feature, i) => (
             <FeatureCard key={feature.title} feature={feature} index={i} shown={gridShown} />
@@ -1180,7 +839,6 @@ function SurgeryHome() {
   const previewDoctors = doctors.slice(0, 4)
   const [activeDoctor, setActiveDoctor] = useState(null)
   const [blinkCount, setBlinkCount] = useState(0)
-  const [activeStep, setActiveStep] = useState(null)
 
   const selectDoctor = (i) => {
     setActiveDoctor(i)
@@ -1208,35 +866,34 @@ function SurgeryHome() {
       {/* 1. Hero */}
       {/* Top padding = fixed navbar height (Navbar is fixed on Home: py-3 + 44px logo + 1px border,
           md: py-4 + 52px logo + 1px border). Change both together. */}
-      <section className="relative overflow-hidden bg-hero-dark pt-17.25 text-white md:pt-21.25">
-        {/* Dot grid, faded towards the edges */}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 dot-grid-dark" />
-        {/* Running suture stitch along the bottom edge */}
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 1200 120"
-          preserveAspectRatio="none"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-24 w-full text-brand opacity-[0.15]"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-        >
-          <path d="M0 64 Q150 34 300 64 T600 64 T900 64 T1200 64" strokeDasharray="16 12" />
-        </svg>
+      <section className="relative overflow-hidden bg-forest pt-17.25 text-white md:pt-21.25">
+        {/* Background photo, 900px+ (below that it sits in HeroBadges). Contain, not cover: width and
+            height are auto, so it keeps its 1600x692 shape and is never cropped, limited by max-w-full and
+            max-h-full and never upscaled. Pinned bottom-right. Cover cropped the far-right doctor at most widths.
+            Its left edge fades into the bg-forest background (8%). The top edge is intentionally NOT
+            faded, so the photo stays crisp at the top. Decorative, so alt="". */}
+        <img
+          src={HERO_IMAGE_SRC}
+          alt=""
+          width="1600"
+          height="692"
+          fetchPriority="high"
+          decoding="async"
+          className="pointer-events-none absolute bottom-0 right-0 hidden h-auto max-h-full w-auto max-w-full [mask-image:linear-gradient(to_right,transparent,#000_8%)] hero:block"
+        />
 
-        {/* Text first in the DOM (and on mobile); on desktop the illustration moves to the left column.
+        {/* Text on the left, badges over the photo on the right (stacked on mobile).
             Extra bottom padding leaves room for the stats strip that overlaps the hero's lower edge. */}
-        <div className="relative mx-auto grid w-full max-w-[1280px] grid-cols-1 items-center gap-14 px-4 pt-6 pb-28 sm:px-6 md:pt-10 md:pb-32 lg:grid-cols-[0.9fr_1.1fr] lg:gap-12 lg:pt-12 xl:gap-20 xl:px-8">
-          <div className="text-left lg:order-2">
+        <div className="relative mx-auto grid w-full max-w-[1280px] grid-cols-1 items-center gap-10 px-4 pt-6 pb-28 sm:px-6 md:pt-10 md:pb-32 hero:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] hero:gap-10 hero:pt-12 xl:gap-12 xl:px-8">
+          <div className="min-w-0 text-left">
             <div className="mb-6 flex items-center gap-3 motion-safe:animate-fade-up">
               <span className="h-px w-8 shrink-0 bg-brand sm:w-12" />
-              <span className="whitespace-nowrap text-[10px] font-semibold uppercase tracking-[0.14em] text-brand sm:text-xs sm:tracking-[0.25em]">
+              <span className="min-w-0 text-[10px] font-semibold uppercase tracking-[0.14em] sm:whitespace-nowrap text-brand sm:text-xs sm:tracking-[0.25em]">
                 Welcome to Medical Global Academy
               </span>
             </div>
             <h1
-              className="mb-6 font-display text-[clamp(1.75rem,6vw,3.75rem)] lg:text-[clamp(2.5rem,4.2vw,3.6rem)] font-bold leading-[1.08] tracking-tight motion-safe:animate-fade-up [animation-delay:100ms]"
+              className="mb-6 font-display text-[clamp(1.75rem,6vw,3.75rem)] hero:text-[clamp(2.5rem,4.2vw,3.6rem)] font-bold leading-[1.08] tracking-tight motion-safe:animate-fade-up [animation-delay:100ms]"
             >
               {/* One phrase per line; sizes are capped so neither line wraps at any breakpoint */}
               <span className="block">
@@ -1250,20 +907,26 @@ function SurgeryHome() {
             <p className="mb-10 max-w-[540px] text-base leading-relaxed text-slate-300 md:text-lg motion-safe:animate-fade-up [animation-delay:200ms]">
               Fellowship programs in general, laparoscopic, minimal access, robotic and oncological
               surgery, covering preoperative assessment, operative decision-making, postoperative
-              care and the management of surgical complications. Grow your career with expert guidance.
+              care and the management of complications.
             </p>
             <div className="flex flex-col justify-start gap-4 sm:flex-row motion-safe:animate-fade-up [animation-delay:300ms]">
               <Link
                 to="/courses"
-                className="inline-flex w-full items-center justify-center rounded-lg bg-brand px-8 py-3.5 text-sm font-semibold tracking-wide text-ink transition-all duration-300 hover:-translate-y-0.5 hover:bg-glow hover:shadow-glow focus:outline-none focus-visible:ring-2 focus-visible:ring-glow focus-visible:ring-offset-2 focus-visible:ring-offset-ink sm:w-auto"
+                className="group inline-flex w-full items-center justify-center rounded-lg bg-brand px-8 py-3.5 text-sm font-semibold tracking-wide text-ink transition-all duration-300 hover:-translate-y-0.5 hover:bg-glow hover:shadow-glow focus:outline-none focus-visible:ring-2 focus-visible:ring-glow focus-visible:ring-offset-2 focus-visible:ring-offset-ink sm:w-auto"
               >
                 Our Courses
+                <svg viewBox="0 0 24 24" className="ml-2 h-4 w-4 shrink-0 transition-transform duration-300 group-hover:translate-x-0.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M5 12h14 M13 6l6 6-6 6" />
+                </svg>
               </Link>
               <Link
                 to="/contact"
-                className="inline-flex w-full items-center justify-center rounded-lg border border-white/30 px-8 py-3.5 text-sm font-semibold tracking-wide text-white transition-all duration-300 hover:-translate-y-0.5 hover:border-brand hover:text-glow focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-ink sm:w-auto"
+                className="group inline-flex w-full items-center justify-center rounded-lg border border-white/30 px-8 py-3.5 text-sm font-semibold tracking-wide text-white transition-all duration-300 hover:-translate-y-0.5 hover:border-brand hover:text-glow focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-ink sm:w-auto"
               >
                 Contact Us
+                <svg viewBox="0 0 24 24" className="ml-2 h-4 w-4 shrink-0 transition-transform duration-300 group-hover:translate-x-0.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M5 12h14 M13 6l6 6-6 6" />
+                </svg>
               </Link>
             </div>
 
@@ -1282,9 +945,7 @@ function SurgeryHome() {
             </ul>
           </div>
 
-          <div className="lg:order-1">
-            <HeroVisual />
-          </div>
+          <HeroBadges />
         </div>
       </section>
 
@@ -1311,7 +972,7 @@ function SurgeryHome() {
         </div>
       </section>
 
-      {/* 3. Accreditation: content left, certificates right */}
+      {/* 3. Accreditation: full-width banner image with link hotspots */}
       <AccreditationSection />
 
       {/* 4. Doctors preview */}
@@ -1319,11 +980,11 @@ function SurgeryHome() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="text-center mb-12">
             <Eyebrow center>Our Medical Experts</Eyebrow>
-            <h2 className="mt-4 font-display text-3xl font-bold tracking-tight text-ink md:text-5xl">
-              Meet Our <span className={gradientLight}>Expert Doctors</span>
+            <h2 className="mt-4 font-display text-2xl font-bold leading-[1.15] tracking-tight text-ink md:text-3xl">
+              Meet Our <span className={highlightLight}>Expert Doctors</span>
             </h2>
             {/* TODO: confirm this description once the surgery faculty is confirmed. */}
-            <p className="mx-auto mt-4 max-w-2xl leading-relaxed text-slate-600">
+            <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-slate-600">
               Our team of experienced surgeons and medical specialists provides advanced
               training and academic excellence.
             </p>
@@ -1396,132 +1057,8 @@ function SurgeryHome() {
       {/* 6. Trending courses */}
       <TrendingCourses />
 
-      {/* 7. Career Pathway — vertical timeline (alternating on desktop, stacked on mobile) */}
-      <section className="relative overflow-hidden bg-page py-20 md:py-24">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 dot-grid-light" />
-        <div className="relative mx-auto max-w-5xl px-4 sm:px-6">
-          {/* Section header */}
-          <div className="text-center">
-            <Eyebrow center>Career Pathway</Eyebrow>
-            <h2 className="mt-4 font-display text-3xl font-bold tracking-tight text-ink md:text-5xl">
-              Your Path to <span className={gradientLight}>Medical Excellence</span>
-            </h2>
-            <p className="mx-auto mt-4 max-w-2xl leading-relaxed text-slate-600">
-              A structured, four-stage learning journey designed to take medical professionals from
-              enrolment to globally recognised certification.
-            </p>
-          </div>
-
-          <ol className="relative mt-14">
-            {/* Timeline line: left on mobile, centred on desktop */}
-            <div
-              aria-hidden="true"
-              className="absolute top-6 bottom-6 left-5 w-0.5 -translate-x-1/2 rounded-full bg-linear-to-b from-brand via-glow to-accent lg:left-1/2"
-            />
-
-            {pathwaySteps.map((step, i) => {
-              const isActive = activeStep === i
-              const isLast = i === pathwaySteps.length - 1
-              const onLeft = i % 2 === 0
-              return (
-                <li
-                  key={step.title}
-                  className="relative pb-8 pl-14 last:pb-0 lg:grid lg:grid-cols-2 lg:gap-x-20 lg:pb-12 lg:pl-0"
-                >
-                  {/* Numbered dot on the line */}
-                  <span
-                    aria-hidden="true"
-                    className={`absolute top-5 left-5 z-10 flex h-10 w-10 -translate-x-1/2 items-center justify-center rounded-full border-2 border-brand font-display text-sm font-bold transition-colors duration-300 lg:left-1/2 ${
-                      isActive ? 'bg-brand text-ink shadow-glow' : 'bg-white text-brand-ink'
-                    }`}
-                  >
-                    {step.num}
-                  </span>
-
-                  <div
-                    role="button"
-                    tabIndex={0}
-                    aria-pressed={isActive}
-                    onClick={() => setActiveStep(i)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault()
-                        setActiveStep(i)
-                      }
-                    }}
-                    className={`group relative flex cursor-pointer flex-col rounded-xl border bg-white p-6 transition-all duration-300 ${focusRing} lg:w-full lg:max-w-md ${
-                      onLeft ? 'lg:col-start-1 lg:justify-self-end' : 'lg:col-start-2'
-                    } ${
-                      isActive
-                        ? '-translate-y-1 border-brand shadow-glow'
-                        : isLast
-                          ? 'border-accent/40 shadow-card hover:-translate-y-0.5 hover:border-brand/50 hover:shadow-glow'
-                          : 'border-slate-200 shadow-card hover:-translate-y-0.5 hover:border-brand/50 hover:shadow-glow'
-                    }`}
-                  >
-                    <div className="flex items-center gap-3">
-                      {/* Icon */}
-                      <span
-                        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-xl transition-colors duration-300 ${
-                          isActive ? 'bg-brand/15' : 'bg-page'
-                        }`}
-                      >
-                        {step.icon}
-                      </span>
-                      {/* Step badge */}
-                      <span className="rounded-md bg-brand/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-brand-ink">
-                        {step.badge}
-                      </span>
-                    </div>
-
-                    {/* Title */}
-                    <h3 className="mt-4 font-display text-lg font-semibold text-ink">{step.title}</h3>
-
-                    {/* Description */}
-                    <p className="mt-2 text-sm leading-relaxed text-slate-600">{step.description}</p>
-
-                    {/* Certification badges on last card */}
-                    {step.badges && (
-                      <div className="mt-4 flex flex-wrap gap-2">
-                        {step.badges.map((badge) => (
-                          <span
-                            key={badge}
-                            className="inline-flex items-center gap-1 rounded-md border border-brand/30 bg-brand/5 px-2.5 py-1 text-xs font-semibold text-ink"
-                          >
-                            <svg
-                              viewBox="0 0 16 16"
-                              className="h-3.5 w-3.5 text-brand-ink"
-                              fill="none"
-                              stroke="currentColor"
-                              strokeWidth="2"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              aria-hidden="true"
-                            >
-                              <path d={checkPath} />
-                            </svg>
-                            {badge}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                </li>
-              )
-            })}
-          </ol>
-
-          {/* Bottom highlights bar */}
-          <div className="mt-12 flex flex-wrap items-center justify-center gap-x-8 gap-y-3">
-            {pathwayHighlights.map((item) => (
-              <span key={item} className="flex items-center gap-2 text-sm text-slate-600">
-                <span className="h-1.5 w-1.5 rounded-full bg-brand" />
-                {item}
-              </span>
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* 7. Career Pathway (sticky column + stacking step cards; components/CareerPathway.jsx) */}
+      <CareerPathway />
 
       {/* 8. Why choose us */}
       <WhyChooseUs />
@@ -1531,11 +1068,11 @@ function SurgeryHome() {
         <section className="overflow-hidden bg-page py-20">
           <div className="max-w-6xl mx-auto px-4 sm:px-6">
             <div className="mb-10 text-center">
-              <h2 className="font-display text-3xl font-bold tracking-tight text-ink md:text-5xl">
-                What Our <span className={gradientLight}>Doctors Say</span>
+              <h2 className="font-display text-2xl font-bold leading-[1.15] tracking-tight text-ink md:text-3xl">
+                What Our <span className={highlightLight}>Doctors Say</span>
               </h2>
               <AccentRule center />
-              <p className="mx-auto mt-5 max-w-2xl leading-relaxed text-slate-600">
+              <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-slate-600">
                 Hear from healthcare professionals who advanced their careers with our
                 specialist-led programs.
               </p>

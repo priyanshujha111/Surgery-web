@@ -178,7 +178,7 @@ function Doctor() {
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 dot-grid-dark" />
 
         <div className="relative mx-auto flex max-w-[1160px] flex-col items-start gap-6 px-4 sm:px-6 md:flex-row md:items-center md:justify-between">
-          <h2 className="font-display text-2xl font-bold tracking-tight md:text-3xl">
+          <h2 className="font-display text-2xl font-bold leading-[1.15] tracking-tight md:text-3xl">
             Want to learn from{' '}
             <span className="bg-linear-to-r from-brand to-glow bg-clip-text text-transparent">our faculty?</span>
           </h2>

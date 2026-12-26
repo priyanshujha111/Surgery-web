@@ -3,48 +3,18 @@ import ValuesSection from '../components/ValuesSection.jsx'
 import StatsCounter from '../components/StatsCounter.jsx'
 import EligibilitySection from '../components/EligibilitySection.jsx'
 import { FOUNDED_YEAR } from '../constants/site.js'
-import { coursesOfType } from '../data/siteLinks.js'
+import Eyebrow from '../components/Eyebrow.jsx'
 
 // Gradient text for highlighted words: brand-ink to accent on light backgrounds, brand to glow on dark
 const gradientLight = 'bg-linear-to-r from-brand-ink to-accent bg-clip-text text-transparent'
 const gradientDark = 'bg-linear-to-r from-brand to-glow bg-clip-text text-transparent'
 
-// Company-wide specialties (Medical Global Academy teaches all of these); Surgery is listed first on this site.
-const specialties = [
-  'Surgery',
-  'Neurology',
-  'Cardiology',
-  'Medicine',
-  'Oncology',
-  'Nephrology',
-  'Orthopedics',
-  'Obstetrics & Gynecology',
-]
-
-// Hero "What we offer" tiles. Each line restates the hero copy; no new claims.
-// `to` is that type's filter page on the Courses list (same helper as the Footer).
-const offerings = [
-  {
-    title: 'PG Diplomas',
-    to: coursesOfType('Pg Diploma'),
-    line: 'Built for the professional development of healthcare practitioners.',
-    icon: 'M12 3L2 8l10 5 10-5-10-5z M6 10.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-5.5',
-    delay: '[animation-delay:350ms]',
-  },
-  {
-    title: 'Fellowships',
-    to: coursesOfType('Fellowship'),
-    line: 'Flexible learning with attending and non-attending classes.',
-    icon: 'M12 15a4 4 0 100-8 4 4 0 000 8z M9 14.5L8 21l4-2 4 2-1-6.5',
-    delay: '[animation-delay:425ms]',
-  },
-  {
-    title: 'Certificates',
-    to: coursesOfType('Certificate'),
-    line: 'Pursue your education at your convenience, without compromising on quality.',
-    icon: 'M6 3h9l4 4v14H6z M14 3v5h5 M9 13h7 M9 17h5',
-    delay: '[animation-delay:500ms]',
-  },
+// Hero stats row. Founded comes from FOUNDED_YEAR; the other three were supplied for the hero design.
+const heroStats = [
+  { value: String(FOUNDED_YEAR), label: 'Founded', accent: true },
+  { value: '25+', label: 'Years Faculty Experience' },
+  { value: '15+', label: 'Expert Doctors' },
+  { value: '98%', label: 'Success Rate' },
 ]
 
 const recognitions = ['CPD Accredited', 'ACTD Accredited', 'Global Recognition']
@@ -198,19 +168,6 @@ function Icon({ path, className = 'h-5 w-5', strokeWidth = 1.8 }) {
   )
 }
 
-// Thin brand line + small caps label, used above section headings
-function Eyebrow({ children, light = false, center = false }) {
-  const tone = light ? 'text-brand' : 'text-brand-ink'
-  const line = light ? 'bg-brand' : 'bg-brand-ink'
-  return (
-    <span className={`inline-flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.22em] ${tone}`}>
-      <span aria-hidden="true" className={`h-px w-8 ${line}`} />
-      {children}
-      {center && <span aria-hidden="true" className={`h-px w-8 ${line}`} />}
-    </span>
-  )
-}
-
 function AccentRule({ center = false }) {
   return (
     <div
@@ -283,54 +240,6 @@ function SurgicalPattern() {
   )
 }
 
-function OfferingsBlock() {
-  return (
-    <div className="mt-10">
-      <p className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.2em] text-brand motion-safe:animate-fade-up [animation-delay:300ms]">
-        What we offer
-        <span className="h-px flex-1 bg-linear-to-r from-brand/40 to-transparent" />
-      </p>
-
-      <ul className="mt-5 space-y-3">
-        {offerings.map((item) => (
-          <li key={item.title} className={`motion-safe:animate-fade-up ${item.delay}`}>
-            <Link
-              to={item.to}
-              className="group relative flex items-center gap-4 overflow-hidden rounded-xl border border-white/10 bg-white/[0.04] p-4 backdrop-blur transition-all duration-300 hover:-translate-y-0.5 hover:border-brand/50 hover:bg-white/[0.07] hover:shadow-glow focus:outline-none focus-visible:ring-2 focus-visible:ring-brand motion-reduce:transition-none motion-reduce:hover:translate-y-0"
-            >
-              {/* Brand edge appears on hover */}
-              <span
-                aria-hidden="true"
-                className="absolute inset-y-0 left-0 w-0.5 origin-top scale-y-0 bg-linear-to-b from-brand to-glow transition-transform duration-300 group-hover:scale-y-100"
-              />
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-brand/15 text-brand ring-1 ring-brand/40 transition-colors duration-300 group-hover:bg-brand group-hover:text-ink">
-                <Icon path={item.icon} />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block font-display text-base font-semibold text-white">{item.title}</span>
-                <span className="mt-0.5 block text-xs leading-snug text-slate-300">{item.line}</span>
-              </span>
-              <span className="shrink-0 text-brand/60 transition-all duration-300 group-hover:translate-x-1 group-hover:text-brand">
-                <Icon path="M9 6l6 6-6 6" className="h-4 w-4" strokeWidth={2} />
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-
-      <Link
-        to="/courses"
-        className="group mt-7 inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-brand px-7 text-sm font-semibold text-ink transition-all duration-300 hover:-translate-y-0.5 hover:bg-glow hover:shadow-glow focus:outline-none focus-visible:ring-2 focus-visible:ring-glow focus-visible:ring-offset-2 focus-visible:ring-offset-ink sm:w-auto motion-safe:animate-fade-up [animation-delay:575ms] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
-      >
-        Explore Courses
-        <svg viewBox="0 0 20 20" className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M4 10h12 M11 5l5 5-5 5" />
-        </svg>
-      </Link>
-    </div>
-  )
-}
-
 // Horizontal 4-step strip on desktop, vertical timeline below lg.
 // A thin line runs through the number circles in both layouts.
 function ApproachSteps() {
@@ -366,104 +275,64 @@ function ApproachSteps() {
 function About() {
   return (
     <div className="font-body text-body">
-      {/* 1. Hero */}
-      {/* overflow-clip, not overflow-hidden: hidden would make this section the sticky
-          column's scroll container, so the column would never stick to the viewport */}
-      <section className="relative overflow-clip bg-hero-dark text-white">
-        {/* Dot grid, faded towards the edges */}
+      {/* 1. Hero: centred label, two-line heading, intro, two CTAs and a stats row */}
+      <section aria-labelledby="about-hero-heading" className="relative overflow-hidden bg-hero-dark text-white">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 dot-grid-dark" />
-        <SutureTrace className="opacity-[0.12]" />
 
         {/* Navbar is sticky (in flow) here, so the top padding is just the gap below it */}
-        <div className="relative mx-auto grid max-w-[1140px] grid-cols-1 gap-10 px-4 pt-5 pb-16 sm:px-6 md:pt-8 md:pb-20 lg:grid-cols-[5fr_7fr] lg:gap-16 lg:pt-10">
-          {/* Left: label, heading, offerings + CTA (sticky on desktop).
-              top = 85px navbar + the same 40px gap it starts with, so it doesn't jump when it sticks */}
-          <div className="lg:sticky lg:top-31 lg:self-start">
-            <div className="flex items-center gap-3 motion-safe:animate-fade-up">
-              <span className="h-px w-8 shrink-0 bg-brand sm:w-12" />
-              <span className="text-xs font-semibold uppercase tracking-[0.22em] text-brand">
-                About Us
-              </span>
-            </div>
-            <h1
-              className="mt-6 font-display text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl lg:text-[3.25rem] motion-safe:animate-fade-up [animation-delay:100ms]"
+        <div className="relative mx-auto max-w-[1140px] px-4 pt-14 text-center sm:px-6 md:pt-20">
+          <p className="inline-flex items-center gap-2.5 text-[11px] font-bold uppercase tracking-[0.16em] text-brand sm:gap-3 sm:text-xs sm:tracking-[0.22em] motion-safe:animate-fade-up">
+            <span aria-hidden="true" className="h-px w-6 shrink-0 bg-brand sm:w-8" />
+            About Medical Global Academy
+          </p>
+
+          <h1
+            id="about-hero-heading"
+            className="mt-6 font-display text-[2rem] font-extrabold leading-[1.1] tracking-tight sm:text-[2.75rem] lg:text-[3.25rem] motion-safe:animate-fade-up [animation-delay:100ms]"
+          >
+            <span className="block">Specialist surgical education,</span>
+            <span className="block text-brand">built on clinical practice</span>
+          </h1>
+
+          <p className="mx-auto mt-6 max-w-[40rem] text-base leading-relaxed text-slate-300 md:text-lg motion-safe:animate-fade-up [animation-delay:200ms]">
+            Since {FOUNDED_YEAR}, Medical Global Academy has helped practising doctors build surgical
+            expertise through structured, accredited programs taught by faculty who still operate.
+          </p>
+
+          {/* Phones: the two buttons stack at full width; from sm they sit side by side */}
+          <div className="mx-auto mt-9 flex max-w-sm flex-col gap-3 sm:max-w-none sm:flex-row sm:justify-center motion-safe:animate-fade-up [animation-delay:300ms]">
+            <Link
+              to="/doctor"
+              className="group inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-brand px-7 text-sm sm:w-auto font-semibold text-ink transition-all duration-300 hover:-translate-y-0.5 hover:bg-glow hover:shadow-glow focus:outline-none focus-visible:ring-2 focus-visible:ring-glow focus-visible:ring-offset-2 focus-visible:ring-offset-ink motion-reduce:transition-none motion-reduce:hover:translate-y-0"
             >
-              About Medical
-              <span className={`block ${gradientDark}`}>Global Academy</span>
-            </h1>
-
-            <div className="mt-6 flex items-center gap-4 text-brand motion-safe:animate-fade-up [animation-delay:200ms]">
-              <span className="h-px w-8 shrink-0 bg-brand/50" />
-              <span className="text-[11px] font-semibold tracking-[0.2em] sm:text-xs">
-                TRUSTED · ACCREDITED · CAREER FOCUSED
-              </span>
-            </div>
-            <span className="mt-4 inline-flex items-center rounded-full border border-brand/30 bg-brand/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.22em] text-brand motion-safe:animate-fade-up [animation-delay:250ms]">
-              Since {FOUNDED_YEAR}
-            </span>
-
-            <OfferingsBlock />
+              Meet Our Faculty
+              <svg viewBox="0 0 20 20" className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M4 10h12 M11 5l5 5-5 5" />
+              </svg>
+            </Link>
+            <Link
+              to="/courses"
+              className="inline-flex h-12 w-full items-center justify-center rounded-lg border border-white/25 bg-transparent px-7 text-sm sm:w-auto font-semibold text-white transition-all duration-300 hover:-translate-y-0.5 hover:border-brand hover:text-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-glow focus-visible:ring-offset-2 focus-visible:ring-offset-ink motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+            >
+              Explore Courses
+            </Link>
           </div>
 
-          {/* Right: story */}
-          {/* TODO: verify the "200 doctors" and "150 programs" figures in this story (same as the stat cards). */}
-          <div className="space-y-6 text-left text-base leading-relaxed text-slate-300 md:text-lg">
-            <div className="relative rounded-xl border border-white/10 bg-white/[0.04] p-6 backdrop-blur motion-safe:animate-fade-up [animation-delay:200ms] md:p-8">
-              {/* Brand quote mark */}
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute -top-5 left-6 select-none font-display text-7xl leading-none text-brand/50"
-              >
-                &ldquo;
-              </span>
-              <p className="text-lg text-white md:text-xl">
-                Since {FOUNDED_YEAR}, Medical Global Academy has been helping doctors across India
-                grow their careers by providing high-quality, flexible medical courses. We are a
-                leading platform for medical education, trusted by more than 200 doctors and
-                recognized for our commitment to excellence in healthcare training. Our courses
-                are{' '}
-                <strong className="font-semibold text-glow">CPD &amp; ACTD accredited</strong>,
-                ensuring high standards and credibility.
-              </p>
-            </div>
-            <p className="motion-safe:animate-fade-up [animation-delay:300ms]">
-              We offer a diverse range of programs, including{' '}
-              <strong className="font-medium text-white">PG Diplomas</strong>,{' '}
-              <strong className="font-medium text-white">Fellowships</strong>, and{' '}
-              <strong className="font-medium text-white">Certificates</strong>, designed to meet the
-              professional development needs of healthcare practitioners. Our extensive course
-              catalog spans over 150 programs covering specialties such as Surgery, Neurology,
-              Cardiology, Medicine, Oncology, Nephrology, Orthopedics, Obstetrics &amp; Gynecology,
-              and many more. Whether you are seeking to enhance your expertise in a specific field or
-              broaden your medical knowledge, Medical Global Academy has a course tailored to your goals.
-            </p>
-            <ul
-              aria-label="Specialties"
-              className="flex flex-wrap gap-2 motion-safe:animate-fade-up [animation-delay:350ms]"
-            >
-              {specialties.map((name) => (
-                <li
-                  key={name}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-white/15 bg-white/5 px-3 py-1.5 text-xs text-white/90 transition-colors duration-300 hover:border-brand/60 hover:text-white sm:text-sm"
-                >
-                  <span className="h-1.5 w-1.5 rounded-full bg-brand" aria-hidden="true" />
-                  {name}
-                </li>
-              ))}
-            </ul>
-            <p className="motion-safe:animate-fade-up [animation-delay:400ms]">
-              Understanding the demanding schedules of medical professionals, we provide{' '}
-              <strong className="font-medium text-white">flexible learning</strong> options with both
-              attending and non-attending classes. This ensures that you can pursue your education
-              at your convenience without compromising on quality.
-            </p>
-            <p className="border-l-2 border-brand/60 pl-5 motion-safe:animate-fade-up [animation-delay:500ms]">
-              At Medical Global Academy, we are committed to empowering healthcare professionals
-              with the knowledge and skills needed to excel in their careers and contribute to
-              improved patient outcomes. Join us to advance your medical journey with courses
-              designed to inspire growth, innovation, and excellence in healthcare.
-            </p>
-          </div>
+        </div>
+
+        {/* Divider across the full section width, then the stats: 2x2 below md, one row with separators from md (numbers top-aligned) */}
+        {/* TODO: verify the 25+, 15+ and 98% figures before publishing (supplied for this design). */}
+        <div className="relative mt-12 border-t border-white/10 md:mt-14">
+          <dl className="mx-auto grid max-w-[1140px] grid-cols-2 gap-y-8 px-4 py-10 text-center sm:px-6 md:grid-cols-4 md:gap-y-0 md:divide-x md:divide-white/10 md:py-12 motion-safe:animate-fade-up [animation-delay:400ms]">
+            {heroStats.map((stat) => (
+              <div key={stat.label} className="flex flex-col items-center px-3">
+                <dt className="order-last mt-1.5 text-xs font-medium text-slate-400 sm:text-sm">{stat.label}</dt>
+                <dd className={`font-display text-3xl font-extrabold leading-none md:text-4xl ${stat.accent ? 'text-brand' : 'text-white'}`}>
+                  {stat.value}
+                </dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </section>
 
@@ -471,33 +340,36 @@ function About() {
       <StatsCounter footnote={`Serving doctors since ${FOUNDED_YEAR}`} />
 
       {/* 3. Who we are: visual card on the left (desktop), text on the right */}
-      <section className="relative overflow-hidden bg-white py-20 md:py-24">
+      <section className="relative overflow-hidden bg-white py-12 md:py-14">
         <div className="relative mx-auto grid max-w-[1140px] grid-cols-1 items-center gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:gap-16">
           <div className="lg:order-2">
             <Eyebrow>Who We Are</Eyebrow>
-            <h2 className="mt-4 font-display text-3xl font-bold leading-[1.15] tracking-tight text-ink md:text-4xl">
+            <h2 className="mt-4 font-display text-2xl font-bold leading-[1.15] tracking-tight text-ink md:text-3xl">
               Advancing Surgical Education for{' '}
               <span className={gradientLight}>Modern Healthcare</span>
             </h2>
             <AccentRule />
             {/* TODO: confirm the faculty claim ("experienced specialists") with the academic team. */}
-            <p className="mt-6 leading-relaxed text-slate-600">
-              Founded in {FOUNDED_YEAR}, we have spent every year since then supporting doctors
-              with structured, accredited courses that fit around their clinical work, so they can
-              learn, upskill and advance without stepping away from patient care.
-            </p>
-            <p className="mt-4 leading-relaxed text-slate-600">
-              Medical Global Academy was founded on a commitment to clinical excellence. Our
-              surgery programs are shaped around what doctors meet in practice, from general and
-              gastrointestinal surgery to laparoscopic, orthopedic and plastic surgery and surgical
-              oncology, with teaching from experienced specialists.
-            </p>
-            <p className="mt-4 leading-relaxed text-slate-600">
-              We aim to bridge the gap between general medical training and surgical
-              specialisation, giving doctors a structured, case-based path to deepen their
-              understanding of surgical anatomy, perioperative care and surgical decision-making,
-              through fellowships such as General Surgery, Laparoscopic Surgery and Surgical Oncology.
-            </p>
+            {/* Compact intro copy: 14px mobile / 15px desktop, 1.45 line-height, 6px paragraph gap, max 560px wide */}
+            <div className="mt-4 max-w-[560px] space-y-[6px] text-[14px] leading-[1.45] text-slate-600 md:text-[15px]">
+              <p>
+                Founded in {FOUNDED_YEAR}, we have spent every year since then supporting doctors
+                with structured, accredited courses that fit around their clinical work, so they can
+                learn, upskill and advance without stepping away from patient care.
+              </p>
+              <p>
+                Medical Global Academy was founded on a commitment to clinical excellence. Our
+                surgery programs are shaped around what doctors meet in practice, from general and
+                gastrointestinal surgery to laparoscopic, orthopedic and plastic surgery and surgical
+                oncology, with teaching from experienced specialists.
+              </p>
+              <p>
+                We aim to bridge the gap between general medical training and surgical
+                specialisation, giving doctors a structured, case-based path to deepen their
+                understanding of surgical anatomy, perioperative care and surgical decision-making,
+                through fellowships such as General Surgery, Laparoscopic Surgery and Surgical Oncology.
+              </p>
+            </div>
           </div>
 
           <div className="relative lg:order-1">
@@ -506,7 +378,7 @@ function About() {
               aria-hidden="true"
               className="absolute -inset-4 rounded-[2rem] bg-[radial-gradient(circle_at_40%_40%,color-mix(in_srgb,var(--color-brand)_22%,transparent),transparent_70%)] blur-2xl"
             />
-            <div className="relative overflow-hidden rounded-xl border border-brand/25 bg-linear-to-br from-ink from-30% to-deep p-8 text-white shadow-glow md:p-10">
+            <div className="relative overflow-hidden rounded-xl border border-brand/25 bg-linear-to-br from-ink from-30% to-deep p-6 text-white shadow-glow md:p-8">
               {/* Soft coral light in the top corner */}
               <div
                 aria-hidden="true"
@@ -514,18 +386,21 @@ function About() {
               />
               <SurgicalPattern />
               <div className="relative">
-                <div className="flex h-14 w-14 items-center justify-center rounded-lg bg-brand text-ink">
-                  <Icon
-                    path="M3 21h18 M5 21V10 M19 21V10 M9 21V10 M15 21V10 M2 10l10-6 10 6"
-                    className="h-7 w-7"
-                  />
+                {/* Icon and heading in one row */}
+                <div className="flex items-center gap-4">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-brand text-ink">
+                    <Icon
+                      path="M3 21h18 M5 21V10 M19 21V10 M9 21V10 M15 21V10 M2 10l10-6 10 6"
+                      className="h-6 w-6"
+                    />
+                  </div>
+                  <h3 className="font-display text-xl font-semibold leading-snug md:text-2xl">Credibility &amp; Recognition</h3>
                 </div>
-                <h3 className="mt-6 font-display text-2xl font-semibold">Credibility &amp; Recognition</h3>
                 <p className="mt-4 leading-relaxed text-white">
                   Our programs carry CPD and ACTD accreditation, so the qualifications you earn are
                   recognised and support your continuing professional development wherever you practise.
                 </p>
-                <div className="mt-8 flex flex-wrap gap-3">
+                <div className="mt-6 flex flex-wrap gap-3">
                   {recognitions.map((r) => (
                     <span
                       key={r}
@@ -552,7 +427,7 @@ function About() {
         <div className="mx-auto max-w-[1140px] px-4 sm:px-6">
           <div className="mb-12 text-center md:mb-14">
             <Eyebrow center>Our Teaching Approach</Eyebrow>
-            <h2 className="mt-4 font-display text-3xl font-bold leading-[1.15] tracking-tight text-ink md:text-4xl">
+            <h2 className="mt-4 font-display text-2xl font-bold leading-[1.15] tracking-tight text-ink md:text-3xl">
               How Our <span className={gradientLight}>Programs Work</span>
             </h2>
             <AccentRule center />
@@ -570,29 +445,36 @@ function About() {
         <div className="relative mx-auto max-w-[1140px] px-4 sm:px-6">
           <div className="mx-auto max-w-2xl text-center">
             <Eyebrow center>Programs</Eyebrow>
-            <h2 className="mt-4 font-display text-3xl font-bold leading-[1.15] tracking-tight text-ink md:text-4xl">
+            <h2 className="mt-4 font-display text-2xl font-bold leading-[1.15] tracking-tight text-ink md:text-3xl">
               High-Demand <span className={gradientLight}>Surgical Specializations</span>
             </h2>
             <AccentRule center />
           </div>
 
-          <ul className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 md:mt-14">
+          {/* 3 per row on desktop, 2 on tablet, 1 on mobile. items-start: each card is only as tall as its
+              own content (no stretching to the tallest card in the row, so no empty space at the bottom). */}
+          <ul className="mt-12 grid grid-cols-1 items-start gap-4 sm:grid-cols-2 lg:grid-cols-3 md:mt-14">
             {specializations.map((s, i) => (
               <li
                 key={s.title}
-                className="group relative overflow-hidden rounded-xl border border-slate-200 border-t-[3px] border-t-brand bg-white p-6 shadow-card transition-all duration-300 hover:-translate-y-1 hover:shadow-glow motion-reduce:transition-none motion-reduce:hover:translate-y-0 md:p-7"
+                className="group relative overflow-hidden rounded-xl border border-slate-200 border-t-[3px] border-t-brand bg-white p-4 shadow-card transition-all duration-300 hover:-translate-y-1 hover:shadow-glow motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:p-5"
               >
+                {/* Step number, small, in the top-right corner. The heading row's right padding (pr-12)
+                    keeps the space under it free, so long headings wrap before reaching it. */}
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute right-5 top-3 select-none font-display text-6xl font-bold leading-none text-slate-100 transition-colors duration-300 group-hover:text-brand/15"
+                  className="pointer-events-none absolute right-4 top-3.5 select-none font-display text-2xl font-bold leading-none text-slate-100 transition-colors duration-300 group-hover:text-brand/15"
                 >
                   {String(i + 1).padStart(2, '0')}
                 </span>
-                <span className="relative flex h-12 w-12 items-center justify-center rounded-lg bg-brand/10 text-brand-ink ring-1 ring-brand/25 transition-colors duration-300 group-hover:bg-brand group-hover:text-ink">
-                  <Icon path={s.icon} className="h-6 w-6" />
-                </span>
-                <h3 className="relative mt-5 font-display text-lg font-semibold text-ink">{s.title}</h3>
-                <p className="relative mt-2 text-sm leading-relaxed text-slate-600">{s.line}</p>
+                {/* Icon and heading in one row, vertically centred */}
+                <div className="relative flex items-center gap-3 pr-12">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand/10 text-brand-ink ring-1 ring-brand/25 transition-colors duration-300 group-hover:bg-brand group-hover:text-ink">
+                    <Icon path={s.icon} className="h-5 w-5" />
+                  </span>
+                  <h3 className="min-w-0 font-display text-base font-semibold leading-snug text-ink">{s.title}</h3>
+                </div>
+                <p className="relative mt-3 text-sm leading-relaxed text-slate-600">{s.line}</p>
               </li>
             ))}
           </ul>
@@ -614,11 +496,11 @@ function About() {
       {/* 5. Flexible learning */}
       <section className="relative overflow-hidden bg-white py-20 md:py-24">
         <div className="relative mx-auto max-w-4xl px-4 text-center sm:px-6">
-          <h2 className="font-display text-3xl font-bold tracking-tight text-ink md:text-5xl">
+          <h2 className="font-display text-2xl font-bold leading-[1.15] tracking-tight text-ink md:text-3xl">
             Designed for <span className={gradientLight}>Working Medical Professionals</span>
           </h2>
           <AccentRule center />
-          <p className="mx-auto mt-6 max-w-2xl leading-relaxed text-slate-600 md:text-lg">
+          <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-slate-600">
             We know doctors don&apos;t have time to step away from practice. Our programs combine
             live sessions, recorded lectures and mentorship so you can build surgical expertise
             on a schedule that works around your shifts.
@@ -653,11 +535,11 @@ function About() {
 
         <div className="relative mx-auto max-w-3xl px-4 text-center sm:px-6">
           <Eyebrow light center>Our Mission</Eyebrow>
-          <h2 className="mt-6 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl md:text-6xl">
+          <h2 className="mt-6 font-display text-2xl font-bold leading-[1.15] tracking-tight md:text-3xl">
             Empowering <span className={gradientDark}>Surgical Excellence</span>
           </h2>
           <AccentRule center />
-          <p className="mx-auto mt-6 max-w-2xl leading-relaxed text-slate-300 md:text-lg">
+          <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-slate-300">
             Since {FOUNDED_YEAR}, our mission has been to equip healthcare professionals with the surgical knowledge,
             clinical judgement and confidence they need to deliver better care for every patient
             they treat.

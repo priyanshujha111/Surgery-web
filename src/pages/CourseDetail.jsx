@@ -6,6 +6,7 @@ import FaqSection from '../components/FaqSection.jsx'
 import { COUNSELLOR_TEL, buttonOutline, buttonPrimary, focusRing, icons } from '../components/courseUi.js'
 import { durationLabel, startLabel, typeLabel, useCourseDetails, useSurgeryCourses } from '../data/surgeryCourseApi.js'
 import { surgeryCourseFallbackFaqs, surgeryCourseFaqs } from '../data/surgeryFaqs.js'
+import Eyebrow from '../components/Eyebrow.jsx'
 
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)'
 
@@ -442,10 +443,10 @@ function CourseDetail() {
               aria-labelledby="enroll-heading"
               className="scroll-mt-28 rounded-xl border border-brand/40 bg-white p-6 shadow-glow md:p-8"
             >
-              <h2 id="enroll-heading" tabIndex={-1} className="font-display text-2xl font-semibold text-ink focus:outline-none">
+              <h2 id="enroll-heading" tabIndex={-1} className="font-display text-2xl font-semibold leading-[1.15] text-ink focus:outline-none md:text-3xl">
                 Enrol in this program
               </h2>
-              <p className="mt-3 max-w-prose leading-relaxed text-slate-600">
+              <p className="mt-3 max-w-prose text-base leading-relaxed text-slate-600">
                 Contact us to check your eligibility, confirm the fees and next start
                 date, and complete your enrolment in the {course.title}.
               </p>
@@ -491,11 +492,8 @@ function CourseDetail() {
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
             <div className="mb-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <span className="inline-flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.22em] text-brand-ink">
-                  <span aria-hidden="true" className="h-px w-8 bg-brand-ink" />
-                  Keep exploring
-                </span>
-                <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-ink">More surgery courses</h2>
+                <Eyebrow>Keep exploring</Eyebrow>
+                <h2 className="mt-3 font-display text-2xl font-bold leading-[1.15] tracking-tight text-ink md:text-3xl">More surgery courses</h2>
               </div>
               <Link
                 to="/courses"

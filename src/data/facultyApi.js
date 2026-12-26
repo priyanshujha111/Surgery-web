@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 
-export const FACULTY_API_URL = 'https://24x7.medicalglobalacademy.com/api/faculty-list'
+// Response: { success, total, data: [{ name, qualification, department, image_url }] }.
+// There is no id field, so each doctor's id (used in /doctor/:id) is a slug of their name.
+export const FACULTY_API_URL = 'https://24x7.medicalglobalacademy.com/api/website-faculty-list'
 
 // The specialty this site shows. A doctor is kept only if one of their department values
 // (split on "," and "|", trimmed) equals this exactly, ignoring case. Change it here only.
@@ -13,10 +15,26 @@ export const FACULTY_CONFIRMED = false
 // Test accounts are named after their faculty ID ("FACULTY1101") and must never be shown.
 const TEST_ACCOUNT_RE = /^FACULTY\d+$/i
 
-// Hide a record from the public site by its API id (numbers), e.g. a test entry that does not
-// follow the FACULTY1234 naming.
-// TODO: check whether id 46 ("Dr. Crazy Reddy") is a real faculty member.
+// Hide a record from the public site by its id: the name slug, e.g. 'dr-jane-doe' (or the API's
+// own id, if it ever sends one). For a test entry that does not follow the FACULTY1234 naming.
+// TODO: check whether "Dr. Crazy Reddy" (dr-crazy-reddy, department Radiologist) is a real faculty
+// member. Not shown on this site either way: SITE_DEPARTMENT filters it out.
 const EXCLUDE_IDS = []
+
+// "Dr. W. S. Maugham" -> "dr-w-s-maugham". Accents are dropped ("Dr. Rénu" -> "dr-renu").
+const slugify = (value) =>
+  String(value ?? '')
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+
+const cleanName = (item) => String(item.name ?? '').replace(/\s+/g, ' ').trim()
+
+// The API's id if it has one, otherwise the name slug
+const recordId = (item) =>
+  item.id !== null && item.id !== undefined && String(item.id).trim() ? String(item.id).trim() : slugify(cleanName(item))
 
 // "Orthopaedics,Surgery" / "Neonatology, Pediatrics" / "Orthopaedics | Arthroscopy" -> parts
 const splitList = (value, separators) =>
@@ -57,8 +75,8 @@ export function mapFaculty(item) {
   const photo = [item.image_url, item.profileImage, item.external_photo_url].find(isUsableUrl)
 
   return {
-    id: String(item.id),
-    name: String(item.name ?? '').replace(/\s+/g, ' ').trim(),
+    id: recordId(item),
+    name: cleanName(item),
     qualification,
     focus: focusAreas[0] || '',
     focusAreas,
@@ -71,10 +89,21 @@ export function mapFaculty(item) {
 }
 
 function isPublic(item) {
-  if (!item || item.id === null || item.id === undefined) return false
-  const name = String(item.name ?? '').trim()
-  if (!name || TEST_ACCOUNT_RE.test(name)) return false
-  return !EXCLUDE_IDS.includes(Number(item.id))
+  if (!item) return false
+  const name = cleanName(item)
+  if (!name || TEST_ACCOUNT_RE.test(name) || !recordId(item)) return false
+  return !EXCLUDE_IDS.includes(recordId(item))
+}
+
+// Two doctors with the same name would get the same slug; the later ones get "-2", "-3"...
+// so every /doctor/:id link still points at exactly one person.
+function withUniqueIds(doctors) {
+  const used = new Map()
+  return doctors.map((doctor) => {
+    const n = (used.get(doctor.id) ?? 0) + 1
+    used.set(doctor.id, n)
+    return n === 1 ? doctor : { ...doctor, id: `${doctor.id}-${n}` }
+  })
 }
 
 // Exact match on each department value, not a substring ("Surgical Oncology" would not count)
@@ -100,7 +129,7 @@ export function loadFaculty({ force = false } = {}) {
       })
       .then((data) => {
         const list = Array.isArray(data) ? data : Array.isArray(data?.data) ? data.data : []
-        const doctors = list.filter(isPublic).map(mapFaculty).filter(inSiteDepartment)
+        const doctors = withUniqueIds(list.filter(isPublic).map(mapFaculty)).filter(inSiteDepartment)
         // Dev only, counts only: never log the records (they hold contact details)
         if (import.meta.env.DEV) {
           console.info(`[faculty] ${doctors.length} of ${list.length} API records are in ${SITE_DEPARTMENT}`)

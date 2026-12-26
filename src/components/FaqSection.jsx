@@ -21,9 +21,10 @@ const styles = `
   margin: 0 0 24px;
   color: var(--color-deep);
   font-family: var(--font-display);
-  font-size: clamp(1.5rem, 4vw, 2rem);
+  /* Same size as the other section headings: text-2xl, md:text-3xl, leading 1.15 */
+  font-size: 1.5rem;
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.15;
   letter-spacing: -0.01em;
   text-align: left;
 }
@@ -142,7 +143,7 @@ const styles = `
   max-width: 640px;
   margin: 0 auto 40px;
   color: #fff;
-  font-size: clamp(1.75rem, 5vw, 2.75rem);
+  font-size: 1.5rem;
   font-weight: 600;
   line-height: 1.15;
   letter-spacing: -0.02em;
@@ -207,6 +208,13 @@ const styles = `
   }
   .faq-section--dark .faq-answer {
     padding: 0 24px 22px;
+  }
+}
+
+@media (min-width: 768px) {
+  .faq-title,
+  .faq-section--dark .faq-title {
+    font-size: 1.875rem;
   }
 }
 

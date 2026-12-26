@@ -3,6 +3,7 @@ import { SITE_TITLE } from '../constants/site.js'
 import { Link } from 'react-router-dom'
 import { MAIN_SITE_URL, coursesOfType, legalPolicies, mainPages } from '../data/siteLinks.js'
 import { typeLabel, useSurgeryCourses } from '../data/surgeryCourseApi.js'
+import Eyebrow from '../components/Eyebrow.jsx'
 
 const focusRing =
   'rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2'
@@ -217,11 +218,8 @@ function Sitemap() {
         <nav aria-labelledby="sitemap-courses" className="mx-auto mt-16 max-w-[1160px] px-4 sm:px-6 md:mt-20">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <span className="inline-flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.22em] text-brand-ink">
-                <span aria-hidden="true" className="h-px w-8 bg-brand-ink" />
-                Programs
-              </span>
-              <h2 id="sitemap-courses" className="mt-3 font-display text-3xl font-bold tracking-tight text-ink">
+              <Eyebrow>Programs</Eyebrow>
+              <h2 id="sitemap-courses" className="mt-3 font-display text-2xl font-bold leading-[1.15] tracking-tight text-ink md:text-3xl">
                 Courses
               </h2>
             </div>

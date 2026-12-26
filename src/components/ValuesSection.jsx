@@ -1,3 +1,5 @@
+import Eyebrow from './Eyebrow.jsx'
+
 // "Our Values" band on the About page.
 // TODO: these four values and their wording are a generic starting point.
 // Replace them with the academy's own approved values text.
@@ -32,12 +34,8 @@ function ValuesSection() {
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 dot-grid-dark" />
       <div className="relative mx-auto max-w-[1140px] px-4 sm:px-6">
         <div className="text-center">
-          <span className="inline-flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.22em] text-brand">
-            <span aria-hidden="true" className="h-px w-8 bg-brand" />
-            Our Values
-            <span aria-hidden="true" className="h-px w-8 bg-brand" />
-          </span>
-          <h2 className="mt-5 font-display text-3xl font-bold tracking-tight md:text-5xl">
+          <Eyebrow light center>Our Values</Eyebrow>
+          <h2 className="mt-5 font-display text-2xl font-bold leading-[1.15] tracking-tight md:text-3xl">
             What We{' '}
             <span className="bg-linear-to-r from-brand to-glow bg-clip-text text-transparent">
               Stand For
@@ -49,7 +47,7 @@ function ValuesSection() {
           {values.map((v, i) => (
             <li
               key={v.title}
-              className="group relative overflow-hidden rounded-xl border border-white/10 bg-white/[0.04] p-6 backdrop-blur transition-all duration-300 hover:-translate-y-1 hover:border-brand/50 hover:bg-white/[0.07] hover:shadow-glow motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+              className="group relative overflow-hidden rounded-xl border border-white/10 bg-white/[0.04] p-5 backdrop-blur transition-all duration-300 hover:-translate-y-1 hover:border-brand/50 hover:bg-white/[0.07] hover:shadow-glow motion-reduce:transition-none motion-reduce:hover:translate-y-0"
             >
               <span
                 aria-hidden="true"
@@ -57,10 +55,12 @@ function ValuesSection() {
               >
                 {String(i + 1).padStart(2, '0')}
               </span>
-              <span className="flex h-12 w-12 items-center justify-center rounded-lg bg-brand/15 text-brand ring-1 ring-brand/40 transition-colors duration-300 group-hover:bg-brand group-hover:text-ink">
+              {/* Icon and heading in one row; pr-7 keeps the heading clear of the number */}
+              <div className="flex items-center gap-3 pr-7">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand/15 text-brand ring-1 ring-brand/40 transition-colors duration-300 group-hover:bg-brand group-hover:text-ink">
                 <svg
                   viewBox="0 0 24 24"
-                  className="h-6 w-6"
+                  className="h-5 w-5"
                   fill="none"
                   stroke="currentColor"
                   strokeWidth="1.8"
@@ -71,8 +71,9 @@ function ValuesSection() {
                   <path d={v.icon} />
                 </svg>
               </span>
-              <h3 className="mt-6 font-display text-lg font-semibold">{v.title}</h3>
-              <p className="mt-2 leading-relaxed text-slate-300">{v.description}</p>
+              <h3 className="font-display text-lg font-semibold leading-snug">{v.title}</h3>
+              </div>
+              <p className="mt-3 leading-relaxed text-slate-300">{v.description}</p>
               {/* Bottom accent line grows on hover */}
               <span
                 aria-hidden="true"

@@ -47,15 +47,19 @@ const cards = [
 // The count-up runs once per visit; coming back to the page shows the final numbers
 let hasAnimated = false
 
+// Compact card: icon badge and number side by side in one row (vertically centred), label below across the
+// whole card (col-span-2). A two-column grid, so badge, number and label stay direct children of the card.
 const cardClass =
-  'rounded-xl border border-white/10 bg-white/[0.05] p-5 backdrop-blur md:p-6'
+  'grid grid-cols-[auto_minmax(0,1fr)] content-start items-center gap-x-3 rounded-xl border border-white/10 bg-white/[0.05] p-4 backdrop-blur'
+const badgeClass = 'h-10 w-10 rounded-lg'
 
+// Same layout and sizes as the real card, so nothing jumps when the numbers arrive
 function SkeletonCard() {
   return (
     <div aria-hidden="true" className={`${cardClass} animate-pulse motion-reduce:animate-none`}>
-      <div className="h-10 w-10 rounded-lg bg-white/10" />
-      <div className="mt-6 h-10 w-24 rounded-md bg-white/10 md:h-12" />
-      <div className="mt-3 h-3 w-28 rounded bg-white/10" />
+      <div className={`${badgeClass} bg-white/10`} />
+      <div className="h-7.5 w-3/4 rounded-md bg-white/10" />
+      <div className="col-span-2 mt-3 mb-0.5 h-3 w-28 max-w-full rounded bg-white/10" />
     </div>
   )
 }
@@ -107,36 +111,38 @@ function StatsCounter({ footnote }) {
           </span>
           <h2
             id="stats-heading"
-            className="mt-5 font-display text-3xl font-bold leading-[1.15] tracking-tight md:text-4xl"
+            className="mt-5 font-display text-2xl font-bold leading-[1.15] tracking-tight md:text-3xl"
           >
-            MGA All{' '}
+            Our Programs{' '}
             <em className="bg-linear-to-r from-brand to-glow bg-clip-text pr-1 text-transparent italic">
-              Programs
+              at a Glance
             </em>
           </h2>
-          <p className="mt-4 text-base leading-relaxed text-slate-300 md:text-lg">
-            Live figures from our course catalogue, across every specialty we teach.
+          {/* The counts cover the whole MGA catalogue (every specialty), not surgery alone, so the text says so */}
+          <p className="mt-4 text-base leading-relaxed text-slate-300">
+            Live counts from the full MGA course catalogue, across every specialty we teach, surgery included.
           </p>
         </div>
 
-        <div className="mt-10 grid grid-cols-2 gap-4 md:mt-12 md:gap-5 lg:grid-cols-4" aria-busy={loading}>
+        {/* 1 column on very small screens, 2 from 400px (larger phones and tablets), 4 on desktop */}
+        <div className="mt-10 grid grid-cols-1 gap-3 min-[25rem]:grid-cols-2 md:mt-12 lg:grid-cols-4" aria-busy={loading}>
           {loading
             ? cards.map((c) => <SkeletonCard key={c.key} />)
             : cards.map(({ key, label, Icon }, i) => (
                 <div
                   key={key}
                   style={{ transitionDelay: running && !instant ? `${i * 100}ms` : '0ms' }}
-                  className={`${cardClass} group transition duration-500 ease-out hover:-translate-y-1 hover:border-brand hover:shadow-glow hover:delay-0! motion-reduce:transition-none ${
+                  className={`${cardClass} group transition duration-500 ease-out hover:-translate-y-0.5 hover:border-brand/60 hover:shadow-glow hover:delay-0! motion-reduce:transition-none ${
                     running ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'
                   }`}
                 >
-                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-brand/25 bg-brand/10 text-brand">
+                  <span className={`${badgeClass} inline-flex items-center justify-center border border-brand/25 bg-brand/10 text-brand transition-colors duration-300 group-hover:border-brand/50`}>
                     <Icon size={20} strokeWidth={2} aria-hidden="true" />
                   </span>
-                  <p className="mt-5 font-display text-4xl font-bold leading-none tracking-tight text-white tabular-nums md:text-5xl">
+                  <p className="font-display text-3xl font-bold leading-none tracking-tight text-white tabular-nums">
                     <CountUp end={stats[key]} suffix="+" start={running} instant={instant} />
                   </p>
-                  <p className="mt-3 text-xs font-semibold uppercase tracking-[0.18em] text-slate-300">
+                  <p className="col-span-2 mt-2.5 text-xs font-semibold uppercase tracking-[0.18em] text-slate-300">
                     {label}
                   </p>
                 </div>

@@ -49,14 +49,14 @@ function EligibilitySection() {
           </span>
           <h2
             id="eligibility-heading"
-            className="mt-5 font-display text-3xl font-bold leading-[1.15] tracking-tight md:text-4xl"
+            className="mt-5 font-display text-2xl font-bold leading-[1.15] tracking-tight md:text-3xl"
           >
             Who Can{' '}
             <em className="bg-linear-to-r from-brand to-glow bg-clip-text pr-1 text-transparent italic">
               Apply
             </em>
           </h2>
-          <p className="mt-4 text-base leading-relaxed text-slate-300 md:text-lg">
+          <p className="mt-4 text-base leading-relaxed text-slate-300">
             Our programs are designed for qualified medical, AYUSH and dental professionals.
           </p>
         </div>
@@ -66,16 +66,21 @@ function EligibilitySection() {
             <li
               key={title}
               style={delay(i)}
-              className={`group rounded-xl border border-white/10 bg-white/[0.05] p-6 backdrop-blur transition duration-500 ease-out hover:-translate-y-1 hover:border-brand hover:shadow-glow hover:delay-0! motion-reduce:transition-none motion-reduce:hover:translate-y-0 md:p-7 ${reveal}`}
+              className={`group rounded-xl border border-white/10 bg-white/[0.05] p-5 backdrop-blur transition duration-500 ease-out hover:-translate-y-1 hover:border-brand hover:shadow-glow hover:delay-0! motion-reduce:transition-none motion-reduce:hover:translate-y-0 md:p-6 ${reveal}`}
             >
-              <span className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-brand/25 bg-brand/10 text-brand transition-colors duration-300 group-hover:bg-brand group-hover:text-ink">
-                <Icon size={22} strokeWidth={2} aria-hidden="true" />
-              </span>
-              <h3 className="mt-5 font-display text-xl font-semibold text-white">{title}</h3>
-              <p className="mt-1 text-xs font-semibold uppercase tracking-[0.18em] text-slate-300">
-                {label}
-              </p>
-              <ul aria-label={`Qualifications: ${title}`} className="mt-5 flex flex-wrap gap-2">
+              {/* Icon beside the heading and its label */}
+              <div className="flex items-center gap-3.5">
+                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-brand/25 bg-brand/10 text-brand transition-colors duration-300 group-hover:bg-brand group-hover:text-ink">
+                  <Icon size={20} strokeWidth={2} aria-hidden="true" />
+                </span>
+                <div className="min-w-0">
+                  <h3 className="font-display text-lg font-semibold leading-snug text-white">{title}</h3>
+                  <p className="mt-0.5 text-xs font-semibold uppercase tracking-[0.18em] text-slate-300">
+                    {label}
+                  </p>
+                </div>
+              </div>
+              <ul aria-label={`Qualifications: ${title}`} className="mt-4 flex flex-wrap gap-2">
                 {qualifications.map((q) => (
                   <li
                     key={q}
