@@ -4,10 +4,10 @@ import StatsCounter from '../components/StatsCounter.jsx'
 import EligibilitySection from '../components/EligibilitySection.jsx'
 import { FOUNDED_YEAR } from '../constants/site.js'
 import Eyebrow from '../components/Eyebrow.jsx'
-import MissionVision from '../components/MissionVision.jsx'
 
-// Gradient text for highlighted words (light backgrounds): brand-ink to accent
+// Gradient text for highlighted words: brand-ink to accent on light backgrounds, brand to glow on dark
 const gradientLight = 'bg-linear-to-r from-brand-ink to-accent bg-clip-text text-transparent'
+const gradientDark = 'bg-linear-to-r from-brand to-glow bg-clip-text text-transparent'
 
 // Hero stats row. Founded comes from FOUNDED_YEAR; the other three were supplied for the hero design.
 const heroStats = [
@@ -151,6 +151,20 @@ const learningModes = [
   },
 ]
 
+// Mission & Vision: final section on the page, same pattern as the other MGA specialty sites
+const missionVision = [
+  {
+    label: 'Our Mission',
+    icon: 'M12 22a10 10 0 100-20 10 10 0 000 20z M12 16a4 4 0 100-8 4 4 0 000 8z M12 13a1 1 0 100-2 1 1 0 000 2z',
+    text: `Since ${FOUNDED_YEAR}, our mission has been to equip healthcare professionals with the surgical knowledge, clinical judgement and confidence they need to deliver better care for every patient they treat.`,
+  },
+  {
+    label: 'Our Vision',
+    icon: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z M12 15a3 3 0 100-6 3 3 0 000 6z',
+    text: 'To be the most trusted destination for continuing surgical education worldwide, empowering every surgeon and healthcare professional to learn, grow and lead.',
+  },
+]
+
 function Icon({ path, className = 'h-5 w-5', strokeWidth = 1.8 }) {
   return (
     <svg
@@ -174,6 +188,38 @@ function AccentRule({ center = false }) {
       aria-hidden="true"
       className={`mt-5 h-1 w-14 rounded-full bg-linear-to-r from-brand to-accent ${center ? 'mx-auto' : ''}`}
     />
+  )
+}
+
+// Suture line on a 1200x120 grid: short stitches following a gentle wave, with a small
+// cross-stitch every fifth gap. Built once at load; the shapes never change.
+const sutureY = (x) => 60 + 16 * Math.sin((x / 300) * Math.PI * 2)
+const pt = (x) => `${x} ${sutureY(x).toFixed(1)}`
+let stitchPath = ''
+let crossPath = ''
+for (let x = 0; x < 1200; x += 20) {
+  stitchPath += `M${pt(x + 4)} L${pt(x + 16)} `
+  if (x > 0 && x % 100 === 0) {
+    const y = sutureY(x)
+    crossPath += `M${x - 4} ${(y - 4).toFixed(1)} L${x + 4} ${(y + 4).toFixed(1)} M${x - 4} ${(y + 4).toFixed(1)} L${x + 4} ${(y - 4).toFixed(1)} `
+  }
+}
+
+// slice (not none) keeps the stitches and crosses undistorted; narrow screens show the middle part
+function SutureTrace({ className = '' }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 1200 120"
+      preserveAspectRatio="xMidYMid slice"
+      className={`pointer-events-none absolute inset-x-0 bottom-0 h-24 w-full text-brand ${className}`}
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+    >
+      <path d={stitchPath} strokeWidth="2.5" />
+      <path d={crossPath} strokeWidth="1.5" />
+    </svg>
   )
 }
 
@@ -387,9 +433,6 @@ function About() {
         </div>
       </section>
 
-      {/* Mission & Vision: two cards (components/MissionVision.jsx), after Who we are */}
-      <MissionVision />
-
       {/* Values */}
       <ValuesSection />
 
@@ -492,6 +535,46 @@ function About() {
               </li>
             ))}
           </ul>
+        </div>
+      </section>
+
+      {/* 6. Mission & Vision — final section on the page */}
+      <section className="relative overflow-hidden bg-hero-dark py-20 text-white md:py-28">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_50%_60%_at_50%_30%,color-mix(in_srgb,var(--color-brand)_20%,transparent),transparent_70%)]"
+        />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 dot-grid-dark" />
+        <SutureTrace className="opacity-[0.15]" />
+
+        <div className="relative mx-auto max-w-4xl px-4 text-center sm:px-6">
+          <Eyebrow light center>Mission &amp; Vision</Eyebrow>
+          <h2 className="mt-6 font-display text-2xl font-bold leading-[1.15] tracking-tight md:text-3xl">
+            Why We Exist, <span className={gradientDark}>And Where We're Headed</span>
+          </h2>
+          <AccentRule center />
+          <div className="mx-auto mt-12 grid max-w-3xl gap-10 text-left sm:grid-cols-2">
+            {missionVision.map((block) => (
+              <div key={block.label} className="flex items-start gap-4">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-brand/40 bg-white/10 text-brand">
+                  <Icon path={block.icon} className="h-6 w-6" />
+                </span>
+                <div>
+                  <h3 className="font-display text-lg font-semibold text-white">{block.label}</h3>
+                  <p className="mt-2 leading-relaxed text-slate-300">{block.text}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+          <Link
+            to="/courses"
+            className="group mt-12 inline-flex h-13 items-center justify-center gap-2 rounded-lg bg-brand px-9 py-3.5 font-semibold text-ink transition-all duration-300 hover:-translate-y-0.5 hover:bg-glow hover:shadow-glow focus:outline-none focus-visible:ring-2 focus-visible:ring-glow focus-visible:ring-offset-2 focus-visible:ring-offset-ink motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+          >
+            Enroll Today
+            <svg viewBox="0 0 20 20" className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M4 10h12 M11 5l5 5-5 5" />
+            </svg>
+          </Link>
         </div>
       </section>
     </div>
