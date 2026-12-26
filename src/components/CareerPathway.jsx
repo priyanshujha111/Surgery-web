@@ -74,12 +74,15 @@ const focusRing =
 
 // Sticky offsets clear the fixed site header: 5.3125rem is its height from md up (52px logo + 2 x 16px
 // padding + 1px border), plus 2rem of breathing room. Each card stops var(--step) x 1.5rem lower, so the
-// top edge of every card underneath stays visible. The left column only sticks on screens at least
-// 44rem (704px) tall, so its Enroll button is never cut off at the bottom of a short laptop screen.
+// top edge of every card underneath stays visible.
+// The left column is sticky at every desktop height, so the step list never scrolls away while the
+// cards are still stacking. It is ~602px tall, which needs a ~736px window (46rem) at the normal offset.
+// On shorter windows (laptops, browser toolbars) it switches to a compact layout (the lg:[@media(max-height:46rem)]: classes below) and a
+// smaller top offset, so the whole column, Enroll button included, still fits on screen.
 // The top offsets carry the same motion-safe gate as sticky: the cards stay position: relative (for the
 // mobile timeline dot), and a leftover top would shift them down.
 const stickyColumn =
-  'lg:motion-safe:[@media(min-height:44rem)]:sticky lg:motion-safe:[@media(min-height:44rem)]:top-[calc(5.3125rem+2rem)]'
+  'lg:motion-safe:sticky lg:motion-safe:top-[calc(5.3125rem+2rem)] lg:motion-safe:[@media(max-height:46rem)]:top-[calc(5.3125rem+1rem)]'
 const stickyCard =
   'lg:motion-safe:sticky lg:motion-safe:top-[calc(5.3125rem+2rem+var(--step)*1.5rem)]'
 
@@ -270,14 +273,15 @@ function CareerPathway() {
               <Eyebrow>Career Pathway</Eyebrow>
               <h2
                 id="career-pathway-heading"
-                className="mt-4 font-display text-3xl font-bold leading-[1.1] tracking-tight text-ink sm:text-4xl lg:text-5xl"
+                className="mt-4 font-display text-3xl font-bold leading-[1.1] tracking-tight text-ink sm:text-4xl lg:text-5xl lg:[@media(max-height:46rem)]:mt-3 lg:[@media(max-height:46rem)]:text-4xl"
               >
                 Your Path to{' '}
                 <span className="bg-linear-to-r from-deep via-brand-ink to-brand-ink bg-clip-text text-transparent">
                   Medical Excellence
                 </span>
               </h2>
-              <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-600 md:text-lg lg:text-base">
+              {/* Hidden on short desktop windows so the sticky column (and its step list) fits on screen */}
+              <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-600 md:text-lg lg:text-base lg:[@media(max-height:46rem)]:hidden">
                 A structured, four-stage learning journey designed to take medical professionals from
                 enrolment to globally recognised certification.
               </p>
@@ -285,7 +289,7 @@ function CareerPathway() {
               {/* Step progress (desktop only; the timeline dots do this job on mobile). It repeats the
                   step titles from the list on the right, so it is hidden from screen readers. */}
               {/* Track and fill run between the centres of the first and last dots (py-1.5 + half of h-9 = 1.5rem) */}
-              <ol aria-hidden="true" className="relative mt-8 hidden lg:block">
+              <ol aria-hidden="true" className="relative mt-8 hidden lg:block lg:[@media(max-height:46rem)]:mt-5">
                 <span className="absolute top-6 bottom-6 left-[1.0625rem] w-0.5 rounded-full bg-slate-200" />
                 <span
                   className="absolute top-6 left-[1.0625rem] w-0.5 rounded-full bg-linear-to-b from-brand to-brand-ink transition-[height] duration-500 ease-out motion-reduce:transition-none"
@@ -321,7 +325,7 @@ function CareerPathway() {
 
               <Link
                 to="/courses"
-                className={`group mt-8 inline-flex items-center gap-2 rounded-lg bg-brand px-6 py-3 font-semibold text-ink shadow-card transition-colors hover:bg-glow ${focusRing}`}
+                className={`group mt-8 inline-flex items-center gap-2 rounded-lg bg-brand px-6 py-3 font-semibold text-ink shadow-card transition-colors hover:bg-glow lg:[@media(max-height:46rem)]:mt-5 ${focusRing}`}
               >
                 Enroll Now
                 <ArrowRight

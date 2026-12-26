@@ -972,10 +972,13 @@ function SurgeryHome() {
         </div>
       </section>
 
-      {/* 3. Accreditation: full-width banner image with link hotspots */}
+      {/* 3. Trending courses (right after the hero and its stats strip) */}
+      <TrendingCourses />
+
+      {/* 4. Accreditation: full-width banner image with link hotspots */}
       <AccreditationSection />
 
-      {/* 4. Doctors preview */}
+      {/* 5. Doctors preview */}
       <section className="bg-white py-20">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="text-center mb-12">
@@ -1051,11 +1054,8 @@ function SurgeryHome() {
         </div>
       </section>
 
-      {/* 5. Hospital network (live from the hospitals API) */}
+      {/* 6. Hospital network (live from the hospitals API) */}
       <HospitalNetwork />
-
-      {/* 6. Trending courses */}
-      <TrendingCourses />
 
       {/* 7. Career Pathway (sticky column + stacking step cards; components/CareerPathway.jsx) */}
       <CareerPathway />
