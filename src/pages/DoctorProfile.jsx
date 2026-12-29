@@ -6,6 +6,7 @@ import { Icon, StatePanel } from '../components/CourseCard.jsx'
 import { COUNSELLOR_TEL, buttonOutline, buttonPrimary, focusRing, icons } from '../components/courseUi.js'
 import { useFaculty } from '../data/facultyApi.js'
 import NotFound from './NotFound.jsx'
+import { useCanonical } from '../hooks/useCanonical.js'
 
 const backIcon = 'M19 12H5 M11 18l-6-6 6-6'
 
@@ -78,6 +79,8 @@ function DoctorProfile() {
   const originalTitle = useRef(document.title)
 
   const doctor = status === 'ready' ? doctors.find((d) => d.id === id) : undefined
+
+  useCanonical()
 
   // Page title; restored when leaving the page
   useEffect(() => {

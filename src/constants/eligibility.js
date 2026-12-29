@@ -3,7 +3,7 @@ import { Leaf, SmilePlus, Stethoscope } from 'lucide-react'
 // "Who Can Apply" cards on the About page. Edit groups and qualifications here.
 export const ELIGIBILITY_GROUPS = [
   {
-    title: 'Medical Doctors (NMC)',
+    title: 'NMC',
     label: 'NMC registered doctors',
     icon: Stethoscope,
     qualifications: ['MBBS', 'MS', 'MD', 'DNB', 'DGO', 'DCH', 'DM', 'MCh'],

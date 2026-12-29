@@ -5,6 +5,8 @@ import DoctorCard, { DoctorCardSkeleton } from '../components/DoctorCard.jsx'
 import { Icon, StatePanel } from '../components/CourseCard.jsx'
 import { COUNSELLOR_TEL, buttonOutline, buttonPrimary, icons } from '../components/courseUi.js'
 import { FACULTY_CONFIRMED, useFaculty } from '../data/facultyApi.js'
+import { useCanonical } from '../hooks/useCanonical.js'
+import { useMetaRobots } from '../hooks/useMetaRobots.js'
 
 const SKELETON_COUNT = 4
 
@@ -66,6 +68,9 @@ const gridClass =
 
 function Doctor() {
   const { status, doctors, retry } = useFaculty()
+
+  useCanonical()
+  useMetaRobots()
 
   useEffect(() => {
     document.title = SITE_TITLE

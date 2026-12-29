@@ -96,6 +96,16 @@
     linear-gradient(135deg, var(--color-deep), var(--color-ink) 70%);
 }
 
+/* Same as bg-hero-dark but from the Home hero's forest green instead of deep, which reads blue-ish
+   over large areas. Used by the dark sections on the About page. */
+@utility bg-forest-dark {
+  background-color: var(--color-ink);
+  background-image:
+    radial-gradient(ellipse 55% 60% at 85% 20%, color-mix(in srgb, var(--color-brand) 14%, transparent), transparent 70%),
+    radial-gradient(ellipse 50% 55% at 5% 95%, color-mix(in srgb, var(--color-brand) 8%, transparent), transparent 70%),
+    linear-gradient(135deg, var(--color-forest), color-mix(in srgb, var(--color-forest) 45%, var(--color-ink)));
+}
+
 /* Faint dot grids, faded towards the edges. Put them on an absolute overlay element. */
 @utility dot-grid-dark {
   background-image: radial-gradient(rgb(255 255 255 / 0.06) 1px, transparent 1px);

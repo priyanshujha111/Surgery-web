@@ -4,11 +4,14 @@ import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-r
 import { Info } from 'lucide-react'
 import { COURSE_DISCLAIMER_BODY, COURSE_DISCLAIMER_LABEL } from '../constants/disclaimer.js'
 import CourseCard, { CourseCardSkeleton, Icon, StatePanel } from '../components/CourseCard.jsx'
+import CourseHeroArt from '../components/CourseHeroArt.jsx'
 import { COUNSELLOR_TEL, buttonOutline, buttonPrimary, icons } from '../components/courseUi.js'
 import FaqSection from '../components/FaqSection.jsx'
 import { typeLabel, useSurgeryCourses } from '../data/surgeryCourseApi.js'
 import { surgeryFaqs } from '../data/surgeryFaqs.js'
 import { coursesOfType, legacyTypePath, typeFromSlug } from '../data/siteLinks.js'
+import { useCanonical } from '../hooks/useCanonical.js'
+import { useMetaRobots } from '../hooks/useMetaRobots.js'
 
 // Filter buttons follow this order; any other type from the API is added after these.
 const TYPE_ORDER = ['Fellowship', 'Pg Diploma', 'Certificate']
@@ -37,6 +40,10 @@ function CourseList() {
   const slug = useParams()['*'] || ''
   const [query, setQuery] = useState('')
   const searchId = useId()
+
+  useCanonical()
+  // The type filter pages (/courses/fellowship etc.) get no robots tag for now
+  useMetaRobots(!slug)
 
   useEffect(() => {
     document.title = SITE_TITLE
@@ -82,22 +89,25 @@ function CourseList() {
 
   return (
     <div className="font-body text-body">
-      {/* Hero */}
+      {/* Hero: text on the left, illustration on the right (stacked below 900px) */}
       <section className="relative overflow-hidden bg-hero-dark text-white">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 dot-grid-dark" />
-        <div className="relative mx-auto max-w-6xl px-4 pt-10 pb-14 sm:px-6 md:pt-14 md:pb-20">
-          <div className="flex items-center gap-3 motion-safe:animate-fade-up">
-            <span className="h-px w-8 shrink-0 bg-brand sm:w-12" />
-            <span className="text-xs font-semibold uppercase tracking-[0.22em] text-brand">Courses</span>
+        <div className="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-4 pt-10 pb-14 sm:px-6 md:pt-14 md:pb-20 hero:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] hero:gap-12">
+          <div className="min-w-0">
+            <div className="flex items-center gap-3 motion-safe:animate-fade-up">
+              <span className="h-px w-8 shrink-0 bg-brand sm:w-12" />
+              <span className="text-xs font-semibold uppercase tracking-[0.22em] text-brand">Courses</span>
+            </div>
+            <h1 className="mt-5 font-display text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl motion-safe:animate-fade-up [animation-delay:100ms]">
+              Surgery{' '}
+              <span className="bg-linear-to-r from-brand to-glow bg-clip-text text-transparent">Courses</span>
+            </h1>
+            <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-300 md:text-lg motion-safe:animate-fade-up [animation-delay:200ms]">
+              Fellowships, PG Diplomas and Certificates in surgery from Medical Global Academy.
+              Choose a program to see its details and fees, or contact us for guidance.
+            </p>
           </div>
-          <h1 className="mt-5 font-display text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl motion-safe:animate-fade-up [animation-delay:100ms]">
-            Surgery{' '}
-            <span className="bg-linear-to-r from-brand to-glow bg-clip-text text-transparent">Courses</span>
-          </h1>
-          <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-300 md:text-lg motion-safe:animate-fade-up [animation-delay:200ms]">
-            Fellowships, PG Diplomas and Certificates in surgery from Medical Global Academy.
-            Choose a program to see its details and fees, or contact us for guidance.
-          </p>
+          <CourseHeroArt courseCount={courses.length} />
         </div>
       </section>
 

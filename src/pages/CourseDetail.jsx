@@ -7,6 +7,8 @@ import { COUNSELLOR_TEL, buttonOutline, buttonPrimary, focusRing, icons } from '
 import { durationLabel, startLabel, typeLabel, useCourseDetails, useSurgeryCourses } from '../data/surgeryCourseApi.js'
 import { surgeryCourseFallbackFaqs, surgeryCourseFaqs } from '../data/surgeryFaqs.js'
 import Eyebrow from '../components/Eyebrow.jsx'
+import { useCanonical } from '../hooks/useCanonical.js'
+import { useMetaRobots } from '../hooks/useMetaRobots.js'
 
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)'
 
@@ -240,6 +242,10 @@ function CourseDetail() {
     setImageSlug(slug)
     setImgFailed(false)
   }
+
+  useCanonical()
+  // An unknown course renders its own noindex tag below
+  useMetaRobots(status !== 'ready' || Boolean(course))
 
   // Page title; restored when leaving the page
   useEffect(() => {

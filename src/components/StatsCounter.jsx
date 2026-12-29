@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Award, BookOpen, GraduationCap, ScrollText } from 'lucide-react'
 import { useCourseStats } from '../hooks/useCourseStats.js'
+import SectionHeader from './SectionHeader.jsx'
 
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
@@ -50,7 +51,7 @@ let hasAnimated = false
 // Compact card: icon badge and number side by side in one row (vertically centred), label below across the
 // whole card (col-span-2). A two-column grid, so badge, number and label stay direct children of the card.
 const cardClass =
-  'grid grid-cols-[auto_minmax(0,1fr)] content-start items-center gap-x-3 rounded-xl border border-white/10 bg-white/[0.05] p-4 backdrop-blur'
+  'grid grid-cols-[auto_minmax(0,1fr)] content-start items-center gap-x-3 rounded-2xl border border-white/10 bg-brand/[0.06] p-4 backdrop-blur sm:p-6'
 const badgeClass = 'h-10 w-10 rounded-lg'
 
 // Same layout and sizes as the real card, so nothing jumps when the numbers arrive
@@ -101,31 +102,22 @@ function StatsCounter({ footnote }) {
     <section
       ref={sectionRef}
       aria-labelledby="stats-heading"
-      className="relative border-t border-white/10 bg-ink py-16 text-white md:py-20"
+      className="relative bg-forest-dark py-20 text-white md:py-24"
     >
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 dot-grid-dark" />
       <div className="relative mx-auto max-w-[1140px] px-4 sm:px-6">
-        <div className="mx-auto max-w-2xl text-center">
-          <span className="inline-flex items-center rounded-full border border-brand/30 bg-brand/10 px-3 py-1 text-xs font-semibold tracking-[0.22em] text-brand">
-            BY THE NUMBERS
-          </span>
-          <h2
-            id="stats-heading"
-            className="mt-5 font-display text-2xl font-bold leading-[1.15] tracking-tight md:text-3xl"
-          >
-            Our Programs{' '}
-            <em className="bg-linear-to-r from-brand to-glow bg-clip-text pr-1 text-transparent italic">
-              at a Glance
-            </em>
-          </h2>
-          {/* The counts cover the whole MGA catalogue (every specialty), not surgery alone, so the text says so */}
-          <p className="mt-4 text-base leading-relaxed text-slate-300">
-            Live counts from the full MGA course catalogue, across every specialty we teach, surgery included.
-          </p>
-        </div>
+        {/* The counts cover the whole MGA catalogue (every specialty), not surgery alone, so the text says so */}
+        <SectionHeader
+          light
+          id="stats-heading"
+          eyebrow="By the Numbers"
+          title="Our Programs"
+          highlight="at a Glance"
+          intro="Live counts from the full MGA course catalogue, across every specialty we teach, surgery included."
+        />
 
-        {/* 1 column on very small screens, 2 from 400px (larger phones and tablets), 4 on desktop */}
-        <div className="mt-10 grid grid-cols-1 gap-3 min-[25rem]:grid-cols-2 md:mt-12 lg:grid-cols-4" aria-busy={loading}>
+        {/* 2 columns on phones and tablets, 4 on desktop */}
+        <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4" aria-busy={loading}>
           {loading
             ? cards.map((c) => <SkeletonCard key={c.key} />)
             : cards.map(({ key, label, Icon }, i) => (
@@ -139,10 +131,10 @@ function StatsCounter({ footnote }) {
                   <span className={`${badgeClass} inline-flex items-center justify-center border border-brand/25 bg-brand/10 text-brand transition-colors duration-300 group-hover:border-brand/50`}>
                     <Icon size={20} strokeWidth={2} aria-hidden="true" />
                   </span>
-                  <p className="font-display text-3xl font-bold leading-none tracking-tight text-white tabular-nums">
+                  <p className="font-display text-2xl font-bold leading-none tracking-tight text-white tabular-nums sm:text-3xl">
                     <CountUp end={stats[key]} suffix="+" start={running} instant={instant} />
                   </p>
-                  <p className="col-span-2 mt-2.5 text-xs font-semibold uppercase tracking-[0.18em] text-slate-300">
+                  <p className="col-span-2 mt-3 text-xs font-semibold uppercase tracking-[0.12em] sm:tracking-[0.18em] text-slate-300">
                     {label}
                   </p>
                 </div>

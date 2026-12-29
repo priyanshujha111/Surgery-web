@@ -283,7 +283,14 @@ const sections = [
 ]
 
 function PrivacyPolicy() {
-  return <LegalLayout title="Privacy Policy" updated="October 31, 2026" sections={sections} />
+  return (
+    <LegalLayout
+      title="Privacy Policy"
+      updated="October 31, 2026"
+      robots="noindex, follow"
+      sections={sections}
+    />
+  )
 }
 
 export default PrivacyPolicy

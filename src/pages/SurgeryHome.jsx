@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import ProtectedImage from '../components/ProtectedImage.jsx'
 import FaqSection from '../components/FaqSection.jsx'
 import { CountUp } from '../components/StatsCounter.jsx'
 import { surgeryFaqs } from '../data/surgeryFaqs.js'
@@ -11,8 +10,11 @@ import { trendingSurgeryCourses } from '../data/surgeryCourses.js'
 import { loadSurgeryCourses } from '../data/surgeryCourseApi.js'
 import { CourseCardImage } from '../components/CourseCard.jsx'
 import Eyebrow from '../components/Eyebrow.jsx'
+import AccreditationSection from '../components/AccreditationSection.jsx'
 import CareerPathway from '../components/CareerPathway.jsx'
 import TeachingApproach from '../components/TeachingApproach.jsx'
+import { useCanonical } from '../hooks/useCanonical.js'
+import { useMetaRobots } from '../hooks/useMetaRobots.js'
 
 // Solid green for highlighted phrases in light-section headings. (A green-to-coral gradient
 // turns brown/olive in the middle when stretched over several words.)
@@ -123,45 +125,6 @@ const features = [
 // Accreditation badges shown in the "Why choose us" intro. Keep the wording as is.
 const whyBadges = ['CPD', 'ACTD']
 
-// Accreditation banner: a single designed image that already contains the heading, description,
-// both accreditation rows and both certificates. Served from public/ (Vite serves it by URL, no import).
-// The filename has spaces, so the URL is percent-encoded.
-const ACCREDITATION_BANNER = {
-  src: '/Globally%20Recognised%20Certification%20Showcase.png',
-  width: 1916,
-  height: 821,
-}
-
-// Official verification pages, and the original certificate files in public/certificates/
-const CPD_VERIFY_URL = 'https://directory.cpdstandards.com/providers/medical-global-academy/'
-const ACTD_VERIFY_URL = 'https://www.actd.us/medicalglobalacademy/'
-
-// Invisible link hotspots over the banner. Positions are percentages of the banner's own size
-// (measured on the 1916x821 original), so they stay over the same spots at every screen width.
-// If the banner image is ever replaced, re-measure these boxes.
-const accreditationHotspots = [
-  {
-    label: 'Verify CPD Accreditation on The CPD Standards Office directory (opens in a new tab)',
-    href: CPD_VERIFY_URL,
-    box: { left: 3.9, top: 44.8, width: 44.3, height: 22.4 }, // "CPD Accreditation" row
-  },
-  {
-    label: 'Verify ACTD Accreditation on the American Council of Training and Development site (opens in a new tab)',
-    href: ACTD_VERIFY_URL,
-    box: { left: 3.9, top: 68.9, width: 44.3, height: 22.4 }, // "ACTD Accreditation" row
-  },
-  {
-    label: 'Open the CPD Accreditation certificate in full size (opens in a new tab)',
-    href: '/certificates/cpd-certificate.webp',
-    box: { left: 51.0, top: 24.4, width: 23.4, height: 47.0 }, // CPD certificate
-  },
-  {
-    label: 'Open the ACTD Certificate of Accreditation in full size (opens in a new tab)',
-    href: '/certificates/actd-certificate.webp',
-    box: { left: 74.9, top: 29.8, width: 23.0, height: 44.0 }, // ACTD certificate
-  },
-]
-
 function Icon({ path, className = 'h-5 w-5', strokeWidth = 1.8 }) {
   return (
     <svg
@@ -217,49 +180,6 @@ function useReveal(threshold = 0.15) {
   }, [threshold])
 
   return [ref, shown]
-}
-
-// Accreditation: one full-width banner image (heading, text, accreditation rows and certificates are
-// all part of the image), with invisible link hotspots laid over it. The image keeps its aspect ratio
-// at every width (w-full h-auto), and the hotspots are positioned in percentages of the same box,
-// so they track the image exactly. The text inside the image isn't readable by search engines or
-// screen readers, so the heading is repeated as an sr-only h2 and the alt text carries the content.
-function AccreditationSection() {
-  return (
-    <section id="accreditation" aria-labelledby="accreditation-heading" className="bg-page">
-      <h2 id="accreditation-heading" className="sr-only">
-        Globally recognised &amp; CPD/ACTD aligned certification
-      </h2>
-      <div className="relative w-full">
-        <ProtectedImage
-          src={ACCREDITATION_BANNER.src}
-          width={ACCREDITATION_BANNER.width}
-          height={ACCREDITATION_BANNER.height}
-          loading="lazy"
-          decoding="async"
-          alt="Accreditation. Our programmes are backed by CPD accreditation and ACTD alignment. CPD Accreditation: Dual CPD & Provider of Training Excellence, awarded by The CPD Standards Office, provider no. PDCD1106, valid 2026–2028. ACTD Accreditation: accredited professional training institution, certified by the American Council of Training and Development, accreditation no. GNA452N, valid until 12 September 2027. Shown with both accreditation certificates."
-          className="block h-auto w-full"
-        />
-        {accreditationHotspots.map((spot) => (
-          <a
-            key={spot.href}
-            href={spot.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={spot.label}
-            title={spot.label}
-            style={{
-              left: `${spot.box.left}%`,
-              top: `${spot.box.top}%`,
-              width: `${spot.box.width}%`,
-              height: `${spot.box.height}%`,
-            }}
-            className={`absolute z-10 block rounded-xl ${focusRing}`}
-          />
-        ))}
-      </div>
-    </section>
-  )
 }
 
 // Positions inside the badge area over the photo: CPD top-left, ACTD bottom-right
@@ -561,7 +481,7 @@ function TrendingCourses() {
                         View Details
                       </Link>
                       <Link
-                        to={`/courses/${course.slug}#enroll`}
+                        to="/contact"
                         className={`flex-1 rounded-lg bg-brand px-4 py-2 text-center text-sm font-semibold text-ink transition-colors hover:bg-glow ${focusRing}`}
                       >
                         Enroll Now
@@ -834,6 +754,8 @@ function WhyChooseUs() {
 }
 
 function SurgeryHome() {
+  useCanonical()
+  useMetaRobots()
   const statsRef = useRef(null)
   const [statsVisible, setStatsVisible] = useState(false)
   const { status: facultyStatus, doctors, retry: retryFaculty } = useFaculty()
@@ -887,12 +809,6 @@ function SurgeryHome() {
             Extra bottom padding leaves room for the stats strip that overlaps the hero's lower edge. */}
         <div className="relative mx-auto grid w-full max-w-[1280px] grid-cols-1 items-center gap-10 px-4 pt-6 pb-28 sm:px-6 md:pt-10 md:pb-32 hero:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] hero:gap-10 hero:pt-12 xl:gap-12 xl:px-8">
           <div className="min-w-0 text-left">
-            <div className="mb-6 flex items-center gap-3 motion-safe:animate-fade-up">
-              <span className="h-px w-8 shrink-0 bg-brand sm:w-12" />
-              <span className="min-w-0 text-[10px] font-semibold uppercase tracking-[0.14em] sm:whitespace-nowrap text-brand sm:text-xs sm:tracking-[0.25em]">
-                Welcome to Medical Global Academy
-              </span>
-            </div>
             <h1
               className="mb-6 font-display text-[clamp(1.75rem,6vw,3.75rem)] hero:text-[clamp(2.5rem,4.2vw,3.6rem)] font-bold leading-[1.08] tracking-tight motion-safe:animate-fade-up [animation-delay:100ms]"
             >
@@ -976,7 +892,7 @@ function SurgeryHome() {
       {/* 3. Trending courses (right after the hero and its stats strip) */}
       <TrendingCourses />
 
-      {/* 4. Accreditation: full-width banner image with link hotspots */}
+      {/* 4. Accreditation: badge and certificate gallery (components/AccreditationSection.jsx) */}
       <AccreditationSection />
 
       {/* 4b. How Our Programs Work (teaching approach; components/TeachingApproach.jsx). Placed here for

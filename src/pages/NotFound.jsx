@@ -4,6 +4,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { Icon } from '../components/CourseCard.jsx'
 import { buttonPrimary, focusRing, icons } from '../components/courseUi.js'
 import { PHONE_DISPLAY, PHONE_HREF } from '../data/siteLinks.js'
+import { useCanonical } from '../hooks/useCanonical.js'
 
 const arrowIcon = 'M5 12h14 M13 6l6 6-6 6'
 
@@ -31,6 +32,8 @@ const nextSteps = [
 function NotFound() {
   const { pathname } = useLocation()
   const originalTitle = useRef(document.title)
+
+  useCanonical()
 
   // Page title; restored when leaving the page
   useEffect(() => {

@@ -1,4 +1,4 @@
-import Eyebrow from './Eyebrow.jsx'
+import SectionHeader from './SectionHeader.jsx'
 
 // "Our Values" band on the About page.
 // TODO: these four values and their wording are a generic starting point.
@@ -30,54 +30,46 @@ const values = [
 
 function ValuesSection() {
   return (
-    <section className="relative overflow-hidden bg-hero-dark py-20 text-white md:py-24">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 dot-grid-dark" />
+    <section className="relative overflow-hidden bg-page py-20 md:py-24">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 dot-grid-light" />
       <div className="relative mx-auto max-w-[1140px] px-4 sm:px-6">
-        <div className="text-center">
-          <Eyebrow light center>Our Values</Eyebrow>
-          <h2 className="mt-5 font-display text-2xl font-bold leading-[1.15] tracking-tight md:text-3xl">
-            What We{' '}
-            <span className="bg-linear-to-r from-brand to-glow bg-clip-text text-transparent">
-              Stand For
-            </span>
-          </h2>
-        </div>
+        <SectionHeader eyebrow="Our Values" title="What We" highlight="Stand For" />
 
-        <ul className="mt-14 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
+        <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {values.map((v, i) => (
             <li
               key={v.title}
-              className="group relative overflow-hidden rounded-xl border border-white/10 bg-white/[0.04] p-5 backdrop-blur transition-all duration-300 hover:-translate-y-1 hover:border-brand/50 hover:bg-white/[0.07] hover:shadow-glow motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+              className="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-card transition-all duration-300 hover:-translate-y-1.5 hover:border-brand/50 hover:shadow-glow motion-reduce:transition-none motion-reduce:hover:translate-y-0 lg:p-6"
             >
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute right-5 top-4 font-display text-sm font-semibold text-white/25"
+                className="pointer-events-none absolute right-4 top-3.5 select-none font-display text-2xl font-bold leading-none text-brand/15 transition-colors duration-300 group-hover:text-brand/30 lg:max-xl:text-base"
               >
                 {String(i + 1).padStart(2, '0')}
               </span>
-              {/* Icon and heading in one row; pr-7 keeps the heading clear of the number */}
-              <div className="flex items-center gap-3 pr-7">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand/15 text-brand ring-1 ring-brand/40 transition-colors duration-300 group-hover:bg-brand group-hover:text-ink">
-                <svg
-                  viewBox="0 0 24 24"
-                  className="h-5 w-5"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d={v.icon} />
-                </svg>
-              </span>
-              <h3 className="font-display text-lg font-semibold leading-snug">{v.title}</h3>
+              {/* Icon and heading in one row, vertically centred */}
+              <div className="flex items-center gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-brand to-glow text-ink shadow-card transition-transform duration-300 group-hover:scale-110 motion-reduce:transition-none">
+                  <svg
+                    viewBox="0 0 24 24"
+                    className="h-5 w-5"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d={v.icon} />
+                  </svg>
+                </span>
+                <h3 className="min-w-0 font-display text-base font-semibold leading-snug text-ink">{v.title}</h3>
               </div>
-              <p className="mt-3 leading-relaxed text-slate-300">{v.description}</p>
+              <p className="mt-3 text-sm leading-relaxed text-slate-600">{v.description}</p>
               {/* Bottom accent line grows on hover */}
               <span
                 aria-hidden="true"
-                className="absolute inset-x-0 bottom-0 h-0.5 origin-left scale-x-0 bg-linear-to-r from-brand to-accent-soft transition-transform duration-500 group-hover:scale-x-100 motion-reduce:transition-none"
+                className="absolute inset-x-0 bottom-0 h-0.5 origin-left scale-x-0 bg-linear-to-r from-brand to-accent transition-transform duration-500 group-hover:scale-x-100 motion-reduce:transition-none"
               />
             </li>
           ))}

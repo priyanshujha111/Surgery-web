@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { SITE_TITLE } from '../constants/site.js'
 import { Link, useLocation } from 'react-router-dom'
 import { legalPolicies } from '../data/siteLinks.js'
+import { useCanonical } from '../hooks/useCanonical.js'
 
 const focusRing =
   'rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2'
@@ -35,10 +36,13 @@ function Icon({ path, className }) {
 
 // Shared shell for the legal pages (Terms, Privacy, Refund).
 // `sections` = [{ id, title, content }]; ids become the "On this page" anchors.
-function LegalLayout({ title, updated, intro, sections, children }) {
+// `robots` (optional) = robots meta content, e.g. "noindex, follow"; without it the page has no robots tag.
+function LegalLayout({ title, updated, intro, sections, robots, children }) {
   const { pathname, hash } = useLocation()
   const articleRef = useRef(null)
   const [readMinutes, setReadMinutes] = useState(null)
+
+  useCanonical()
 
   useEffect(() => {
     document.title = SITE_TITLE
@@ -70,6 +74,8 @@ function LegalLayout({ title, updated, intro, sections, children }) {
 
   return (
     <div id="top" className="font-body text-body">
+      {robots && <meta name="robots" content={robots} />}
+
       <section className="relative overflow-hidden bg-hero-dark text-white">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 dot-grid-dark" />
         <div

@@ -153,6 +153,7 @@ const sections = [
 function Terms() {
   return (
     <LegalLayout
+      robots="noindex, follow"
       title="Terms & Conditions"
       updated="September 25, 2026"
       intro="Please read these Terms & Conditions carefully before using the Medical Global Academy website or enrolling in any of our courses. By accessing our website, you accept these terms in full."

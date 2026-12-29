@@ -114,7 +114,7 @@ function CourseCard({ course }) {
             <span className="sr-only">: {course.title}</span>
           </Link>
           <Link
-            to={`/courses/${course.slug}#enroll`}
+            to="/contact"
             className={`flex-1 rounded-lg bg-brand px-4 py-2 text-center text-sm font-semibold text-ink transition-colors hover:bg-glow ${focusRing}`}
           >
             Enroll Now

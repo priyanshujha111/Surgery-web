@@ -4,10 +4,15 @@ import StatsCounter from '../components/StatsCounter.jsx'
 import EligibilitySection from '../components/EligibilitySection.jsx'
 import { FOUNDED_YEAR } from '../constants/site.js'
 import Eyebrow from '../components/Eyebrow.jsx'
+import SectionHeader from '../components/SectionHeader.jsx'
+import { useCanonical } from '../hooks/useCanonical.js'
+import { useMetaRobots } from '../hooks/useMetaRobots.js'
 
-// Gradient text for highlighted words: brand-ink to accent on light backgrounds, brand to glow on dark
-const gradientLight = 'bg-linear-to-r from-brand-ink to-accent bg-clip-text text-transparent'
-const gradientDark = 'bg-linear-to-r from-brand to-glow bg-clip-text text-transparent'
+// Light card, same look as the Home page "Why choose us" cards
+const lightCard =
+  'group relative overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card transition-all duration-300 hover:-translate-y-1.5 hover:border-brand/50 hover:shadow-glow motion-reduce:transition-none motion-reduce:hover:translate-y-0'
+const iconTile =
+  'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-brand to-glow text-ink shadow-card transition-transform duration-300 group-hover:scale-110 motion-reduce:transition-none'
 
 // Hero stats row. Founded comes from FOUNDED_YEAR; the other three were supplied for the hero design.
 const heroStats = [
@@ -182,11 +187,16 @@ function Icon({ path, className = 'h-5 w-5', strokeWidth = 1.8 }) {
   )
 }
 
-function AccentRule({ center = false }) {
+function AccentRule() {
+  return <div aria-hidden="true" className="mt-4 h-1 w-14 rounded-full bg-linear-to-r from-brand to-accent" />
+}
+
+// Accent line along the bottom of a card that grows on hover
+function CardAccent() {
   return (
-    <div
+    <span
       aria-hidden="true"
-      className={`mt-5 h-1 w-14 rounded-full bg-linear-to-r from-brand to-accent ${center ? 'mx-auto' : ''}`}
+      className="absolute inset-x-0 bottom-0 h-0.5 origin-left scale-x-0 bg-linear-to-r from-brand to-accent transition-transform duration-500 group-hover:scale-x-100 motion-reduce:transition-none"
     />
   )
 }
@@ -254,31 +264,37 @@ function SurgicalPattern() {
   )
 }
 
-// Horizontal 4-step strip on desktop, vertical timeline below lg.
-// A thin line runs through the number circles in both layouts.
+// Numbered steps, each with a card: a row on desktop, a vertical timeline below lg.
+// A thin line joins the number circles in both layouts.
 function ApproachSteps() {
   return (
-    <ol className="relative mx-auto grid max-w-xl grid-cols-1 gap-8 lg:max-w-none lg:grid-cols-4 lg:gap-6">
+    <ol className="relative mx-auto grid max-w-2xl grid-cols-1 gap-5 lg:max-w-none lg:grid-cols-4">
       <li
         aria-hidden="true"
-        className="absolute top-6 bottom-6 left-6 w-px bg-linear-to-b from-brand to-accent lg:right-[12.5%] lg:bottom-auto lg:left-[12.5%] lg:h-px lg:w-auto lg:bg-linear-to-r"
+        className="absolute top-6 right-[12.5%] left-[12.5%] hidden h-px bg-linear-to-r from-brand to-accent lg:block"
       />
       {approach.map((step, i) => (
-        <li key={step.title} className="group relative flex items-start gap-5 lg:flex-col lg:items-center lg:gap-0 lg:text-center">
+        <li key={step.title} className="relative flex items-start gap-4 lg:flex-col lg:items-stretch lg:gap-5">
+          {/* Below lg: line down to the next number, so it stops at the last one */}
+          {i < approach.length - 1 && (
+            <span aria-hidden="true" className="absolute top-12 -bottom-5 left-6 w-px bg-brand/50 lg:hidden" />
+          )}
           <span
             aria-hidden="true"
-            className="relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-brand/60 bg-white font-display text-sm font-bold text-brand-ink transition-colors duration-300 group-hover:border-brand group-hover:bg-brand group-hover:text-ink"
+            className="relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-brand bg-white font-display text-sm font-bold text-brand-ink lg:mx-auto"
           >
             {String(i + 1).padStart(2, '0')}
           </span>
-          <div className="min-w-0 pt-1 lg:mt-5 lg:pt-0">
-            <h3 className="flex items-center gap-2 font-display text-lg font-semibold text-ink lg:justify-center">
-              <span className="text-brand-ink">
+          <div className={`${lightCard} min-w-0 flex-1 p-5 lg:p-6`}>
+            {/* Icon and heading in one row. min-h-11 = two heading lines, so descriptions line up across cards on desktop */}
+            <div className="flex items-center gap-3 lg:min-h-11">
+              <span className={iconTile}>
                 <Icon path={step.icon} className="h-5 w-5" />
               </span>
-              {step.title}
-            </h3>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600">{step.line}</p>
+              <h3 className="min-w-0 font-display text-base font-semibold leading-snug text-ink">{step.title}</h3>
+            </div>
+            <p className="mt-3 text-sm leading-relaxed text-slate-600">{step.line}</p>
+            <CardAccent />
           </div>
         </li>
       ))}
@@ -287,22 +303,20 @@ function ApproachSteps() {
 }
 
 function About() {
+  useCanonical()
+  useMetaRobots()
+
   return (
     <div className="font-body text-body">
-      {/* 1. Hero: centred label, two-line heading, intro, two CTAs and a stats row */}
-      <section aria-labelledby="about-hero-heading" className="relative overflow-hidden bg-hero-dark text-white">
+      {/* 1. Hero: centred two-line heading, intro, two CTAs and a stats row */}
+      <section aria-labelledby="about-hero-heading" className="relative overflow-hidden bg-forest-dark text-white">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 dot-grid-dark" />
 
         {/* Navbar is sticky (in flow) here, so the top padding is just the gap below it */}
         <div className="relative mx-auto max-w-[1140px] px-4 pt-14 text-center sm:px-6 md:pt-20">
-          <p className="inline-flex items-center gap-2.5 text-[11px] font-bold uppercase tracking-[0.16em] text-brand sm:gap-3 sm:text-xs sm:tracking-[0.22em] motion-safe:animate-fade-up">
-            <span aria-hidden="true" className="h-px w-6 shrink-0 bg-brand sm:w-8" />
-            About Medical Global Academy
-          </p>
-
           <h1
             id="about-hero-heading"
-            className="mt-6 font-display text-[2rem] font-extrabold leading-[1.1] tracking-tight sm:text-[2.75rem] lg:text-[3.25rem] motion-safe:animate-fade-up [animation-delay:100ms]"
+            className="font-display text-[2rem] font-extrabold leading-[1.1] tracking-tight sm:text-[2.75rem] lg:text-[3.25rem] motion-safe:animate-fade-up [animation-delay:100ms]"
           >
             <span className="block">Specialist surgical education,</span>
             <span className="block text-brand">built on clinical practice</span>
@@ -334,13 +348,13 @@ function About() {
 
         </div>
 
-        {/* Divider across the full section width, then the stats: 2x2 below md, one row with separators from md (numbers top-aligned) */}
+        {/* Stats in a glass panel, like the Home page stats strip: 2x2 below md, one row with separators from md */}
         {/* TODO: verify the 25+, 15+ and 98% figures before publishing (supplied for this design). */}
-        <div className="relative mt-12 border-t border-white/10 md:mt-14">
-          <dl className="mx-auto grid max-w-[1140px] grid-cols-2 gap-y-8 px-4 py-10 text-center sm:px-6 md:grid-cols-4 md:gap-y-0 md:divide-x md:divide-white/10 md:py-12 motion-safe:animate-fade-up [animation-delay:400ms]">
+        <div className="relative mx-auto mt-12 max-w-[1140px] px-4 pb-14 sm:px-6 md:mt-14 md:pb-20">
+          <dl className="grid grid-cols-2 gap-y-8 rounded-xl border border-brand/25 bg-brand/[0.06] py-8 text-center shadow-glow backdrop-blur md:grid-cols-4 md:gap-y-0 md:divide-x md:divide-white/10 motion-safe:animate-fade-up [animation-delay:400ms]">
             {heroStats.map((stat) => (
               <div key={stat.label} className="flex flex-col items-center px-3">
-                <dt className="order-last mt-1.5 text-xs font-medium text-slate-400 sm:text-sm">{stat.label}</dt>
+                <dt className="order-last mt-1.5 text-xs font-medium text-slate-300 sm:text-sm">{stat.label}</dt>
                 <dd className={`font-display text-3xl font-extrabold leading-none md:text-4xl ${stat.accent ? 'text-brand' : 'text-white'}`}>
                   {stat.value}
                 </dd>
@@ -350,22 +364,18 @@ function About() {
         </div>
       </section>
 
-      {/* 2. Live programme counts from the course API */}
-      <StatsCounter footnote={`Serving doctors since ${FOUNDED_YEAR}`} />
-
-      {/* 3. Who we are: visual card on the left (desktop), text on the right */}
-      <section className="relative overflow-hidden bg-white py-12 md:py-14">
+      {/* 2. Who we are: visual card on the left (desktop), text on the right */}
+      <section className="relative overflow-hidden bg-white py-20 md:py-24">
         <div className="relative mx-auto grid max-w-[1140px] grid-cols-1 items-center gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:gap-16">
           <div className="lg:order-2">
             <Eyebrow>Who We Are</Eyebrow>
             <h2 className="mt-4 font-display text-2xl font-bold leading-[1.15] tracking-tight text-ink md:text-3xl">
               Advancing Surgical Education for{' '}
-              <span className={gradientLight}>Modern Healthcare</span>
+              <span className="text-brand-ink">Modern Healthcare</span>
             </h2>
             <AccentRule />
             {/* TODO: confirm the faculty claim ("experienced specialists") with the academic team. */}
-            {/* Compact intro copy: 14px mobile / 15px desktop, 1.45 line-height, 6px paragraph gap, max 560px wide */}
-            <div className="mt-4 max-w-[560px] space-y-[6px] text-[14px] leading-[1.45] text-slate-600 md:text-[15px]">
+            <div className="mt-6 max-w-2xl space-y-4 text-base leading-relaxed text-slate-600">
               <p>
                 Founded in {FOUNDED_YEAR}, we have spent every year since then supporting doctors
                 with structured, accredited courses that fit around their clinical work, so they can
@@ -392,7 +402,7 @@ function About() {
               aria-hidden="true"
               className="absolute -inset-4 rounded-[2rem] bg-[radial-gradient(circle_at_40%_40%,color-mix(in_srgb,var(--color-brand)_22%,transparent),transparent_70%)] blur-2xl"
             />
-            <div className="relative overflow-hidden rounded-xl border border-brand/25 bg-linear-to-br from-ink from-30% to-deep p-6 text-white shadow-glow md:p-8">
+            <div className="relative overflow-hidden rounded-2xl border border-brand/25 bg-linear-to-br from-ink from-30% to-deep p-6 text-white shadow-glow md:p-8">
               {/* Soft coral light in the top corner */}
               <div
                 aria-hidden="true"
@@ -433,19 +443,16 @@ function About() {
         </div>
       </section>
 
+      {/* 3. Live programme counts from the course API */}
+      <StatsCounter footnote={`Serving doctors since ${FOUNDED_YEAR}`} />
+
       {/* Values */}
       <ValuesSection />
 
       {/* Teaching approach: numbered 4-step strip */}
       <section className="bg-white py-20 md:py-24">
         <div className="mx-auto max-w-[1140px] px-4 sm:px-6">
-          <div className="mb-12 text-center md:mb-14">
-            <Eyebrow center>Our Teaching Approach</Eyebrow>
-            <h2 className="mt-4 font-display text-2xl font-bold leading-[1.15] tracking-tight text-ink md:text-3xl">
-              How Our <span className={gradientLight}>Programs Work</span>
-            </h2>
-            <AccentRule center />
-          </div>
+          <SectionHeader eyebrow="Our Teaching Approach" title="How Our" highlight="Programs Work" />
           <ApproachSteps />
         </div>
       </section>
@@ -457,38 +464,32 @@ function About() {
       <section className="relative overflow-hidden bg-page py-20 md:py-24">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 dot-grid-light" />
         <div className="relative mx-auto max-w-[1140px] px-4 sm:px-6">
-          <div className="mx-auto max-w-2xl text-center">
-            <Eyebrow center>Programs</Eyebrow>
-            <h2 className="mt-4 font-display text-2xl font-bold leading-[1.15] tracking-tight text-ink md:text-3xl">
-              High-Demand <span className={gradientLight}>Surgical Specializations</span>
-            </h2>
-            <AccentRule center />
-          </div>
+          <SectionHeader eyebrow="Programs" title="High-Demand" highlight="Surgical Specializations" />
 
-          {/* 3 per row on desktop, 2 on tablet, 1 on mobile. items-start: each card is only as tall as its
-              own content (no stretching to the tallest card in the row, so no empty space at the bottom). */}
-          <ul className="mt-12 grid grid-cols-1 items-start gap-4 sm:grid-cols-2 lg:grid-cols-3 md:mt-14">
+          {/* 3 per row on desktop, 2 on tablet, 1 on mobile. Cards in a row share the same height. */}
+          <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {specializations.map((s, i) => (
               <li
                 key={s.title}
-                className="group relative overflow-hidden rounded-xl border border-slate-200 border-t-[3px] border-t-brand bg-white p-4 shadow-card transition-all duration-300 hover:-translate-y-1 hover:shadow-glow motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:p-5"
+                className={`${lightCard} p-5 lg:p-6`}
               >
                 {/* Step number, small, in the top-right corner. The heading row's right padding (pr-12)
                     keeps the space under it free, so long headings wrap before reaching it. */}
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute right-4 top-3.5 select-none font-display text-2xl font-bold leading-none text-slate-100 transition-colors duration-300 group-hover:text-brand/15"
+                  className="pointer-events-none absolute right-4 top-3.5 select-none font-display text-2xl font-bold leading-none text-brand/15 transition-colors duration-300 group-hover:text-brand/30"
                 >
                   {String(i + 1).padStart(2, '0')}
                 </span>
                 {/* Icon and heading in one row, vertically centred */}
                 <div className="relative flex items-center gap-3 pr-12">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand/10 text-brand-ink ring-1 ring-brand/25 transition-colors duration-300 group-hover:bg-brand group-hover:text-ink">
+                  <span className={iconTile}>
                     <Icon path={s.icon} className="h-5 w-5" />
                   </span>
                   <h3 className="min-w-0 font-display text-base font-semibold leading-snug text-ink">{s.title}</h3>
                 </div>
                 <p className="relative mt-3 text-sm leading-relaxed text-slate-600">{s.line}</p>
+                <CardAccent />
               </li>
             ))}
           </ul>
@@ -496,7 +497,7 @@ function About() {
           <div className="mt-10 text-center">
             <Link
               to="/courses"
-              className="group inline-flex items-center gap-2 rounded-md text-sm font-semibold text-brand-ink transition-colors hover:text-deep focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-page"
+              className="group inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-brand-ink/40 px-6 text-sm font-semibold text-brand-ink transition-colors hover:border-brand-ink hover:bg-brand-ink hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-reduce:transition-none"
             >
               Browse all surgery courses
               <svg viewBox="0 0 20 20" className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -509,29 +510,24 @@ function About() {
 
       {/* 5. Flexible learning */}
       <section className="relative overflow-hidden bg-white py-20 md:py-24">
-        <div className="relative mx-auto max-w-4xl px-4 text-center sm:px-6">
-          <h2 className="font-display text-2xl font-bold leading-[1.15] tracking-tight text-ink md:text-3xl">
-            Designed for <span className={gradientLight}>Working Medical Professionals</span>
-          </h2>
-          <AccentRule center />
-          <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-slate-600">
-            We know doctors don&apos;t have time to step away from practice. Our programs combine
-            live sessions, recorded lectures and mentorship so you can build surgical expertise
-            on a schedule that works around your shifts.
-          </p>
+        <div className="relative mx-auto max-w-[1140px] px-4 sm:px-6">
+          <SectionHeader
+            title="Designed for"
+            highlight="Working Medical Professionals"
+            intro="We know doctors don't have time to step away from practice. Our programs combine live sessions, recorded lectures and mentorship so you can build surgical expertise on a schedule that works around your shifts."
+          />
 
-          {/* Connected row: a thin brand line runs through the icons (vertical on mobile) */}
-          <ul className="relative mx-auto mt-14 flex max-w-xs flex-col gap-8 text-left sm:max-w-none sm:flex-row sm:justify-between sm:gap-4 sm:text-center">
-            <li
-              aria-hidden="true"
-              className="absolute top-6 bottom-6 left-6 w-px bg-linear-to-b from-brand to-accent sm:top-6 sm:right-[16.66%] sm:bottom-auto sm:left-[16.66%] sm:h-px sm:w-auto sm:bg-linear-to-r"
-            />
+          <ul className="mx-auto grid max-w-4xl grid-cols-1 gap-5 sm:grid-cols-3">
             {learningModes.map((m) => (
-              <li key={m.label} className="group relative flex items-center gap-4 sm:flex-1 sm:flex-col sm:gap-4">
-                <span className="relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-brand/50 bg-white text-brand-ink transition-all duration-300 group-hover:border-brand group-hover:bg-brand group-hover:text-ink group-hover:shadow-glow">
-                  <Icon path={m.icon} className="h-6 w-6" />
+              <li
+                key={m.label}
+                className={`${lightCard} flex items-center gap-4 p-5 sm:flex-col sm:p-6 sm:text-center`}
+              >
+                <span className={iconTile}>
+                  <Icon path={m.icon} className="h-5 w-5" />
                 </span>
-                <span className="font-display font-semibold text-ink">{m.label}</span>
+                <span className="font-display text-base font-semibold leading-snug text-ink">{m.label}</span>
+                <CardAccent />
               </li>
             ))}
           </ul>
@@ -539,7 +535,7 @@ function About() {
       </section>
 
       {/* 6. Mission & Vision — final section on the page */}
-      <section className="relative overflow-hidden bg-hero-dark py-20 text-white md:py-28">
+      <section className="relative overflow-hidden bg-forest-dark py-20 text-white md:py-24">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_50%_60%_at_50%_30%,color-mix(in_srgb,var(--color-brand)_20%,transparent),transparent_70%)]"
@@ -548,27 +544,31 @@ function About() {
         <SutureTrace className="opacity-[0.15]" />
 
         <div className="relative mx-auto max-w-4xl px-4 text-center sm:px-6">
-          <Eyebrow light center>Mission &amp; Vision</Eyebrow>
-          <h2 className="mt-6 font-display text-2xl font-bold leading-[1.15] tracking-tight md:text-3xl">
-            Why We Exist, <span className={gradientDark}>And Where We're Headed</span>
-          </h2>
-          <AccentRule center />
-          <div className="mx-auto mt-12 grid max-w-3xl gap-10 text-left sm:grid-cols-2">
+          <SectionHeader
+            light
+            eyebrow="Mission & Vision"
+            title="Why We Exist,"
+            highlight="And Where We're Headed"
+          />
+          <div className="grid gap-5 text-left md:grid-cols-2">
             {missionVision.map((block) => (
-              <div key={block.label} className="flex items-start gap-4">
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-brand/40 bg-white/10 text-brand">
-                  <Icon path={block.icon} className="h-6 w-6" />
-                </span>
-                <div>
+              <div
+                key={block.label}
+                className="group rounded-2xl border border-white/10 bg-brand/[0.06] p-6 backdrop-blur transition-all duration-300 hover:-translate-y-1 hover:border-brand/50 hover:shadow-glow motion-reduce:transition-none motion-reduce:hover:translate-y-0 md:p-8"
+              >
+                <div className="flex items-center gap-4">
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-brand/25 bg-brand/10 text-brand transition-colors duration-300 group-hover:bg-brand group-hover:text-ink">
+                    <Icon path={block.icon} className="h-6 w-6" />
+                  </span>
                   <h3 className="font-display text-lg font-semibold text-white">{block.label}</h3>
-                  <p className="mt-2 leading-relaxed text-slate-300">{block.text}</p>
                 </div>
+                <p className="mt-4 text-base leading-relaxed text-slate-300">{block.text}</p>
               </div>
             ))}
           </div>
           <Link
             to="/courses"
-            className="group mt-12 inline-flex h-13 items-center justify-center gap-2 rounded-lg bg-brand px-9 py-3.5 font-semibold text-ink transition-all duration-300 hover:-translate-y-0.5 hover:bg-glow hover:shadow-glow focus:outline-none focus-visible:ring-2 focus-visible:ring-glow focus-visible:ring-offset-2 focus-visible:ring-offset-ink motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+            className="group mt-12 inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-brand px-7 text-sm font-semibold text-ink transition-all duration-300 hover:-translate-y-0.5 hover:bg-glow hover:shadow-glow focus:outline-none focus-visible:ring-2 focus-visible:ring-glow focus-visible:ring-offset-2 focus-visible:ring-offset-ink motion-reduce:transition-none motion-reduce:hover:translate-y-0"
           >
             Enroll Today
             <svg viewBox="0 0 20 20" className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

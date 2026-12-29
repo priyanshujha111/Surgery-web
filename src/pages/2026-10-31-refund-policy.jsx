@@ -110,6 +110,7 @@ const sections = [
 function RefundPolicy() {
   return (
     <LegalLayout
+      robots="noindex, follow"
       title="Refund Policy"
       updated="October 31, 2026"
       intro="Please read our refund policy carefully before enrolling in any course. By enrolling in any of our courses, you acknowledge that you have read, understood, and agreed to this refund policy."

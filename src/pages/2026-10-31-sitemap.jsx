@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { MAIN_SITE_URL, coursesOfType, legalPolicies, mainPages } from '../data/siteLinks.js'
 import { typeLabel, useSurgeryCourses } from '../data/surgeryCourseApi.js'
 import Eyebrow from '../components/Eyebrow.jsx'
+import { useCanonical } from '../hooks/useCanonical.js'
 
 const focusRing =
   'rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2'
@@ -129,6 +130,8 @@ function LinkList({ links, hover = 'group-hover/link:text-brand-ink' }) {
 function Sitemap() {
   const { status, courses, retry } = useSurgeryCourses()
 
+  useCanonical()
+
   useEffect(() => {
     document.title = SITE_TITLE
     window.scrollTo(0, 0)
@@ -154,6 +157,9 @@ function Sitemap() {
 
   return (
     <div className="font-body text-body">
+      {/* Keep this page out of search results, but let crawlers follow its links */}
+      <meta name="robots" content="noindex, follow" />
+
       {/* Hero */}
       <section className="relative overflow-hidden bg-hero-dark text-white">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 dot-grid-dark" />
