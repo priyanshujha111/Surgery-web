@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import ValuesSection from '../components/ValuesSection.jsx'
 import StatsCounter from '../components/StatsCounter.jsx'
@@ -23,6 +24,62 @@ const heroStats = [
 ]
 
 const recognitions = ['CPD Accredited', 'ACTD Accredited', 'Global Recognition']
+
+// "Our Journey" timeline. Edit years, titles and text here; milestones show in this order.
+// highlight: coral year circle, used for the two accreditation milestones.
+const journey = [
+  {
+    year: '2020',
+    title: 'Started Small',
+    line: 'Our very first batch had just 5 doctors — a small beginning, but with a clear vision for structured, accredited specialty education.',
+    // Flag
+    icon: 'M5 21V4 M5 4h13l-3 4.5 3 4.5H5',
+  },
+  {
+    year: '2021',
+    title: 'Growing Trust',
+    line: 'Word started to spread. As doctors saw results, batch sizes grew steadily, and more practicing doctors trusted MGA with their specialty training.',
+    // Rising trend line
+    icon: 'M3 17l6-6 4 4 8-8 M15 7h6v6',
+  },
+  {
+    year: '2022',
+    title: 'Course Catalog Expansion',
+    line: 'Growth continued across 30+ medical departments — Cardiology, Surgery, Orthopaedics, Oncology, Dermatology, Gastroenterology, Pathology, Critical Care, Obstetrics & Gynaecology, Neurology and more — each with its own structured fellowship and diploma courses.',
+    // Stacked layers
+    icon: 'M12 3l9 4.5-9 4.5-9-4.5z M3 12l9 4.5 9-4.5 M3 16.5L12 21l9-4.5',
+  },
+  {
+    year: '2023',
+    title: 'Hybrid Learning Model Introduced',
+    line: 'Introduced an online + hybrid delivery format (e.g. Molecular Pathology programs) so a growing number of doctors could learn on a flexible schedule.',
+    // Screen
+    icon: 'M3 5h18v11H3z M8 20h8 M12 16v4',
+  },
+  {
+    year: '2024',
+    title: 'ACTD Alignment Achieved',
+    line: 'Programs certified and aligned with ACTD standards — a globally recognized verification mark.',
+    // Shield with a tick
+    icon: 'M12 3l8 3v6c0 4.5-3.2 7.7-8 9-4.8-1.3-8-4.5-8-9V6z M8.5 12l2.5 2.5 4.5-5',
+    highlight: true,
+  },
+  {
+    year: '2025',
+    title: 'CPD Accreditation Achieved',
+    line: 'Training programs accredited under CPD (Continuing Professional Development) standards, strengthening quality and credibility.',
+    // Medal
+    icon: 'M12 15a6 6 0 100-12 6 6 0 000 12z M8.2 13.9L7 22l5-3 5 3-1.2-8.1',
+    highlight: true,
+  },
+  {
+    year: '2026',
+    title: 'A Leading Name in India',
+    line: 'From 5 doctors to thousands trained, across 30+ departments and 600+ courses — Medical Global Academy stands among the few academies in India offering accredited fellowship and PG diploma courses at this level.',
+    // Trophy
+    icon: 'M7 4h10v6a5 5 0 01-10 0z M7 6H3.5v1A3.5 3.5 0 007 10.5 M17 6h3.5v1a3.5 3.5 0 01-3.5 3.5 M12 15v5 M8 20h8',
+  },
+]
 
 // Teaching approach steps. Describes how the programs are delivered; no outcome claims.
 // TODO: confirm the faculty claim ("experienced specialists") with the academic team.
@@ -302,6 +359,64 @@ function ApproachSteps() {
   )
 }
 
+// One milestone: year circle and card. The card fades up once, when it scrolls into view.
+function JourneyMilestone({ milestone, isLast }) {
+  const itemRef = useRef(null)
+  const [seen, setSeen] = useState(() => typeof IntersectionObserver === 'undefined')
+
+  useEffect(() => {
+    if (seen) return
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) setSeen(true)
+      },
+      { threshold: 0.2 }
+    )
+    observer.observe(itemRef.current)
+    return () => observer.disconnect()
+  }, [seen])
+
+  return (
+    <li ref={itemRef} className="relative flex items-start gap-4 lg:gap-6">
+      {/* Covers the end of the timeline line, so it stops at the last circle */}
+      {isLast && <span aria-hidden="true" className="absolute top-12 bottom-0 left-6 w-px bg-page" />}
+      <span
+        className={`relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 bg-white font-display text-sm font-bold ${
+          milestone.highlight ? 'border-accent text-accent' : 'border-brand text-brand-ink'
+        }`}
+      >
+        {milestone.year}
+      </span>
+      <div className={`min-w-0 flex-1 ${seen ? 'motion-safe:animate-fade-up' : 'motion-safe:opacity-0'}`}>
+        <div className={`${lightCard} p-5 lg:p-6`}>
+          <div className="flex items-center gap-3">
+            <span className={iconTile}>
+              <Icon path={milestone.icon} className="h-5 w-5" />
+            </span>
+            <h3 className="min-w-0 font-display text-base font-semibold leading-snug text-ink">{milestone.title}</h3>
+          </div>
+          <p className="mt-3 text-sm leading-relaxed text-slate-600">{milestone.line}</p>
+          <CardAccent />
+        </div>
+      </div>
+    </li>
+  )
+}
+
+// Vertical timeline in the style of ApproachSteps, with one line running brand to accent down the circles
+function JourneyTimeline() {
+  return (
+    <div className="relative mx-auto max-w-3xl">
+      <span aria-hidden="true" className="absolute top-6 bottom-0 left-6 w-px bg-linear-to-b from-brand to-accent" />
+      <ol className="space-y-5">
+        {journey.map((milestone, i) => (
+          <JourneyMilestone key={milestone.title} milestone={milestone} isLast={i === journey.length - 1} />
+        ))}
+      </ol>
+    </div>
+  )
+}
+
 function About() {
   useCanonical()
   useMetaRobots()
@@ -440,6 +555,15 @@ function About() {
               </div>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* Our Journey: milestone timeline */}
+      <section className="relative overflow-hidden bg-page py-20 md:py-24">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 dot-grid-light" />
+        <div className="relative mx-auto max-w-[1140px] px-4 sm:px-6">
+          <SectionHeader eyebrow="Our Journey" title="How We" highlight="Got Here" />
+          <JourneyTimeline />
         </div>
       </section>
 
